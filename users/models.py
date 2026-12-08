@@ -45,7 +45,7 @@ class Role(models.Model):
         return self.role_name
 
 class UserRole(models.Model):
-
+    #on_delete=CASCADE: si se borra el usuario o el rol, se borra la asignación (pero no borra el otro lado, solo el vínculo).
     user_id = models.ForeignKey(User, on_delete=models.CASCADE)
     role = models.ForeignKey(Role, on_delete=models.CASCADE)
 
@@ -53,7 +53,7 @@ class UserRole(models.Model):
         db_table = 'users_roles'
         verbose_name = 'User Role'
         verbose_name_plural = 'User Roles'
-        unique_together = ('user_id', 'role')
+        unique_together = ('user_id', 'role') # evita asignar el mismo rol dos veces al mismo usuario.
 
     def __str__(self):
         return f"{self.user_id.username} - {self.role.role_name}" 

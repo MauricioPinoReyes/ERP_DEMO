@@ -10,7 +10,7 @@ import io
 from django.db import models
 from users.models import UserRole
 from django.contrib import messages
-from core.models import Country, Currency  # <-- IMPORTANTE: Agregar este import
+from core.models import Country, Currency  
 
 # Create your views here.
 @login_required

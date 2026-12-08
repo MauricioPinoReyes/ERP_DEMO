@@ -2,7 +2,7 @@ import json
 from django.http import JsonResponse, HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
-from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.csrf import csrf_exempt # validar si produce problemas de seguridad, de serlo dejarlo como hallazgo de testing
 from django.contrib.auth.decorators import login_required
 from django.db import transaction, models
 from django.core.paginator import Paginator
@@ -373,10 +373,17 @@ def post_goods_receipt(request):
                 created_by = request.user,
             )
 
+            # ✅ Solo UNA vez: actualizar received_quantity
             po_line.received_quantity += received_qty
             po_line.save()
 
+            # ✅ FIX: Actualizar stock del material en cada recepción
+            if movement_type_pur.symbol in ('PUR', 'DEV', 'ADJ'):
+                po_line.id_material.add_stock(received_qty)
+
+            # ✅ Solo UNA vez: acumular total
             total_received_in_this_gr += received_qty
+
 
         total_final_received = total_previously_received + total_received_in_this_gr
 

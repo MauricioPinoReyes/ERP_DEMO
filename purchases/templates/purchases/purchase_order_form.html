@@ -112,7 +112,11 @@
                     <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID Material</th>
                     <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
                     <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Qty</th>
+                    
+                    {% if is_detail %}
                     <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Received Qty</th>
+                    {% endif %}
+                    
                     <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Unit</th>
                     <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
                     <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Currency</th>
@@ -127,15 +131,20 @@
                         <td class="px-3 py-2 text-sm text-gray-500">{{line.id_material.id_material}}</td>
                         <td class="px-3 py-2 text-sm text-gray-500">{{line.id_material.description}}</td>
                         <td class="px-3 py-2 text-sm text-gray-500">{{line.quantity}}</td>
+                        
+                        {% if is_detail %}
                         <td class="px-3 py-2 text-sm text-gray-500 font-bold text-gray-700">{{line.received_quantity}}</td>
+                        {% endif %}
+                        
                         <td class="px-3 py-2 text-sm text-gray-500">{{line.unit_material.symbol}}</td>
                         <td class="px-3 py-2 text-sm text-gray-500">{{line.price|floatformat:2}}</td>
                         <td class="px-3 py-2 text-sm text-gray-500">{{line.currency_supplier.symbol}}</td>
                         <td class="px-3 py-2"></td>
                     </tr>
                     {% endfor %}
-                    {% else %}
-                    {% endif %}
+                {% else %}
+                    <!-- En modo creación, el tbody inicia vacío. JS agregará las filas -->
+                {% endif %}
             </tbody>
         </table>
     </div>
