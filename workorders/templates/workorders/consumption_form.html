@@ -3,7 +3,7 @@
 {% block title %}Register Consumption - ERP DEMO{% endblock %}
 
 {% block content %}
-<div class="max-w-2xl mx-auto">
+<div class="max-w-6xl mx-auto">
     <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b-2 border-gray-400 pb-2">
         Register Daily Consumption
     </h2>
@@ -16,19 +16,70 @@
         </p>
     </div>
     
+    <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-6 rounded">
+        <p class="text-yellow-800">
+            <strong>📋 Instrucciones:</strong> Ingresa las cantidades consumidas y merma para cada material. 
+            Solo se registrarán los materiales con valores mayores a 0.
+        </p>
+    </div>
+    
     <form method="post" class="bg-white p-6 rounded-lg shadow-md">
         {% csrf_token %}
         
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {% for field in form %}
-            <div class="{% if field.name == 'notes' %}md:col-span-2{% endif %}">
-                <label class="block text-sm font-medium text-gray-700 mb-1">{{ field.label }}</label>
-                {{ field }}
-                {% if field.errors %}
-                    <p class="text-red-500 text-xs mt-1">{{ field.errors.0 }}</p>
-                {% endif %}
-            </div>
-            {% endfor %}
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Material</th>
+                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Unit</th>
+                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Estimated</th>
+                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Consumed</th>
+                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Available</th>
+                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Current Stock</th>
+                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Qty to Consume</th>
+                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Waste</th>
+                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Unit Cost</th>
+                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Notes</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for info in materials_info %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-2 text-sm font-medium text-gray-900">{{ info.material.name }}</td>
+                        <td class="px-4 py-2 text-sm text-gray-500">{{ info.unit }}</td>
+                        <td class="px-4 py-2 text-sm text-blue-600 font-semibold">{{ info.estimated_qty }}</td>
+                        <td class="px-4 py-2 text-sm text-orange-600">{{ info.consumed_qty }}</td>
+                        <td class="px-4 py-2 text-sm text-green-600 font-semibold">{{ info.available }}</td>
+                        <td class="px-4 py-2 text-sm {% if info.current_stock <= info.min_stock %}text-red-600 font-bold{% else %}text-gray-500{% endif %}">
+                            {{ info.current_stock }}
+                            {% if info.current_stock <= info.min_stock %}⚠️{% endif %}
+                        </td>
+                        <td class="px-4 py-2">
+                            <input type="number" step="0.01" name="quantity_{{ info.material.pk }}" 
+                                   min="0" max="{{ info.available }}"
+                                   class="w-20 px-2 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-[#233b6e] focus:outline-none"
+                                   placeholder="0.00">
+                        </td>
+                        <td class="px-4 py-2">
+                            <input type="number" step="0.01" name="waste_{{ info.material.pk }}" 
+                                   min="0"
+                                   class="w-20 px-2 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                                   placeholder="0.00">
+                        </td>
+                        <td class="px-4 py-2">
+                            <input type="number" step="0.01" name="unit_cost_{{ info.material.pk }}" 
+                                   min="0" value="{{ info.estimated_material.unit_cost }}"
+                                   class="w-20 px-2 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-[#233b6e] focus:outline-none">
+                        </td>
+                        <td class="px-4 py-2">
+                            <input type="text" name="notes_{{ info.material.pk }}" 
+                                   class="w-32 px-2 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-[#233b6e] focus:outline-none"
+                                   placeholder="Optional notes">
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
         
         <div class="flex justify-end space-x-3 mt-6">
@@ -38,21 +89,21 @@
             </a>
             <button type="submit" 
                     class="bg-[#233b6e] text-white px-6 py-2 rounded-lg hover:bg-[#1c305a] transition">
-                Register Consumption
+                ✅ Register All Consumptions
             </button>
         </div>
     </form>
 </div>
 
 <style>
-    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+    input[type="number"], input[type="text"] {
         width: 100%;
         padding: 0.5rem 0.75rem;
         border: 1px solid #d1d5db;
         border-radius: 0.5rem;
     }
     
-    input:focus, select:focus, textarea:focus {
+    input:focus {
         outline: none;
         border-color: #233b6e;
         box-shadow: 0 0 0 3px rgba(35, 59, 110, 0.1);

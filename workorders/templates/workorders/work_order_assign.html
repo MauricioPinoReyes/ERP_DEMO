@@ -1,0 +1,76 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block title %}{{ title }} - ERP DEMO{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="flex justify-between items-center mb-6">
+        <div>
+            <h2 class="text-3xl font-bold text-gray-800">{{ title }}</h2>
+            <p class="text-gray-600 mt-1">{{ work_order.customer.name }} - {{ work_order.product_description }}</p>
+        </div>
+        <a href="{% url 'workorders:work_order_detail' work_order.pk %}" 
+           class="bg-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-400 transition">
+            ← Skip to Detail
+        </a>
+    </div>
+    
+    <!-- Alerta informativa -->
+    <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded">
+        <p class="text-blue-700">
+            <strong>📋 Paso 2 de 2:</strong> Asigna el personal a cada tarea. 
+            Puedes seleccionar múltiples trabajadores por tarea.
+        </p>
+    </div>
+    
+    <form method="post" class="bg-white p-6 rounded-lg shadow-md">
+        {% csrf_token %}
+        
+        <!-- La fecha de asignación se registra automáticamente al guardar -->
+        <div class="mb-6 bg-blue-50 border-l-4 border-blue-400 p-3 rounded">
+            <p class="text-sm text-blue-700">
+                ℹ️ The assignment date will be recorded automatically when you save.
+            </p>
+        </div>
+        
+        <!-- Tareas con checkboxes de trabajadores -->
+        {% for task in tasks %}
+        <div class="mb-6 p-4 border border-gray-200 rounded-lg">
+            <h4 class="text-lg font-semibold text-gray-800 mb-3">
+                <span class="text-[#233b6e]">{{ task.position }}.</span> {{ task.task_name }}
+                <span class="text-sm text-gray-500 ml-2">({{ task.estimated_hours }}h estimated)</span>
+            </h4>
+            {% if task.description %}
+            <p class="text-sm text-gray-600 mb-3">{{ task.description }}</p>
+            {% endif %}
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+                {% for worker in workers %}
+                <label class="flex items-center space-x-2 p-2 bg-gray-50 rounded hover:bg-gray-100 cursor-pointer">
+                    <input type="checkbox" name="task_{{ task.pk }}_workers" value="{{ worker.pk }}"
+                           class="rounded border-gray-300 text-[#233b6e] focus:ring-[#233b6e]">
+                    <span class="text-sm text-gray-700">{{ worker.username }}</span>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded">
+            <p class="text-yellow-700">No tasks defined. Please edit the work order to add tasks first.</p>
+        </div>
+        {% endfor %}
+        
+        <!-- Botones -->
+        <div class="flex justify-end space-x-3 mt-6">
+            <a href="{% url 'workorders:work_order_detail' work_order.pk %}" 
+               class="bg-gray-300 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-400 transition">
+                Skip
+            </a>
+            <button type="submit" 
+                    class="bg-[#233b6e] text-white px-6 py-2 rounded-lg hover:bg-[#1c305a] transition">
+                ✅ Save Assignments
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

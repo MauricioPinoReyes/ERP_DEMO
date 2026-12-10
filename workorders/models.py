@@ -246,7 +246,7 @@ class WorkOrderDailyConsumption(models.Model):
     class Meta:
         verbose_name = "Work Order Daily Consumption"
         verbose_name_plural = "Work Order Daily Consumptions"
-        unique_together = ['work_order', 'consumption_date', 'material']
+        #unique_together = ['work_order', 'consumption_date', 'material']
         ordering = ['-consumption_date']
     
     def __str__(self):
@@ -294,7 +294,7 @@ class WorkOrderDailyLabor(models.Model):
     class Meta:
         verbose_name = "Work Order Daily Labor"
         verbose_name_plural = "Work Order Daily Labor Records"
-        unique_together = ['work_order', 'labor_date', 'worker']
+        #unique_together = ['work_order', 'labor_date', 'worker']
         ordering = ['-labor_date']
     
     def __str__(self):
