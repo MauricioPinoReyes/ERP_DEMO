@@ -1,98 +1,166 @@
 <!DOCTYPE html>
 {% load static %}
-<html lang="en">
+<html lang="es" class="dark">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}ERP DEMO{% endblock %}</title>
+    <title>{% block title %}2M2S Prisma · ERP{% endblock %}</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #09090b; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+    </style>
 </head>
 
-<body class="bg-gray-100 font-sans">
+<body class="bg-zinc-950 font-sans text-zinc-100 antialiased min-h-screen flex flex-col">
 
-    <nav class="bg-[#233b6e] text-white shadow-md">
-        <div
-            class="container mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+    <nav class="sticky top-0 z-40 bg-zinc-950/80 backdrop-blur-xl border-b border-zinc-800/80">
+        <div class="mx-auto px-4 lg:px-6 py-3 flex items-center justify-between gap-4">
 
+            <!-- Brand (solo HTML, sin imágenes) -->
             <a href="{% url 'dashboard' %}"
-                class="text-2xl font-bold rounded-lg px-2 py-1 transition-all hover:bg-white/10">
-                <img src="{% static 'img/logo_2.svg' %}" alt="ERP JM" class="h-8 w-8">
-                <span>ERP DEMO</span>
+               class="flex items-center gap-3 rounded-lg px-1 py-1 transition hover:opacity-90 shrink-0 group">
+                <div class="relative h-10 w-10 rounded-xl bg-gradient-to-br from-sky-400 to-cyan-500 flex items-center justify-center shadow-lg shadow-sky-500/20 ring-1 ring-white/10 group-hover:shadow-sky-500/40 transition-shadow">
+                    <span class="text-[13px] font-bold text-zinc-950 tracking-tight leading-none">2M</span>
+                    <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-cyan-300 shadow-[0_0_8px_rgba(34,211,238,0.8)] ring-2 ring-zinc-950"></span>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-sm font-semibold tracking-tight text-zinc-100">
+                        2M2S <span class="text-sky-400">Prisma</span>
+                    </span>
+                    <span class="text-[11px] text-zinc-500 font-medium tracking-wide">
+                        Sistema de Gestión
+                    </span>
+                </div>
             </a>
 
-            <div class="relative w-full md:w-1/2">
-                <input type="text" id="transaction-input"
-                    class="w-full bg-white/20 text-white rounded-full py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-white/50 placeholder-gray-300">
-            </div>
-            <div class="flex items-center space-x-6">
-                <div id="nav-links-desktop" class="hidden md:flex space-x-6">
-
+            <!-- Search (estilizada como command palette, lista para conectar) -->
+            <div class="relative flex-1 max-w-xl hidden md:block">
+                <div class="relative group">
+                    <svg class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 group-focus-within:text-sky-400 transition-colors"
+                         xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.3-4.3"/>
+                    </svg>
+                    <input type="text" id="transaction-input"
+                           placeholder="Buscar pedidos, clientes, presupuestos…"
+                           class="w-full bg-zinc-900/70 text-sm text-zinc-100 rounded-xl py-2.5 pl-10 pr-16 border border-zinc-800 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 placeholder-zinc-500 transition-all">
+                    <kbd class="absolute right-3 top-1/2 -translate-y-1/2 hidden lg:inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-medium text-zinc-500 bg-zinc-800/80 border border-zinc-700/80 rounded">
+                        ⌘ K
+                    </kbd>
                 </div>
+            </div>
+
+            <!-- Right side -->
+            <div class="flex items-center gap-2">
+                <div id="nav-links-desktop" class="hidden md:flex items-center gap-1"></div>
+
                 <div class="relative">
                     <button id="user-menu-button"
-                        class="flex items-center space-x-2 text-lg font-medium transition-all hover:bg-white/10 p-2 rounded-lg">
-                        <span>{{ user.first_name|default:user.username }}</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                            class="lucide lucide-chevron-down">
-                            <path d="m6 9 6 6 6-6">
+                            class="flex items-center gap-2 text-sm font-medium text-zinc-300 hover:text-white px-2 py-1.5 rounded-lg hover:bg-zinc-800/60 transition border border-transparent hover:border-zinc-700/60">
+                        <div class="h-7 w-7 rounded-full bg-gradient-to-br from-sky-400 to-cyan-500 flex items-center justify-center text-[11px] font-bold text-zinc-950 ring-1 ring-white/10">
+                            {{ user.first_name|default:user.username|first|upper }}
+                        </div>
+                        <span class="hidden sm:inline">{{ user.first_name|default:user.username }}</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                             stroke-linejoin="round" class="lucide lucide-chevron-down text-zinc-500">
+                            <path d="m6 9 6 6 6-6"/>
                         </svg>
                     </button>
                     <div id="user-menu-dropdown"
-                        class="user-dropdown-menu absolute right-0 mt-2 w-48 bg-white text-gray-800 rounded-md shadow-lgpy-1 z-50"
-                        **hidden**>
-                        <!-- <a href="#perfil" class="flex items-center px-4 py-2 hover:bg-gray-200">
+     class="user-dropdown-menu hidden absolute right-0 mt-2 w-56 bg-zinc-900 border border-zinc-800 rounded-xl shadow-2xl shadow-black/60 py-1 z-50">
+                        <div class="px-4 py-2.5 border-b border-zinc-800">
+                            <p class="text-[11px] text-zinc-500 uppercase tracking-wider">Conectado como</p>
+                            <p class="text-sm text-zinc-200 truncate font-medium mt-0.5">
+                                {{ user.get_full_name|default:user.username }}
+                            </p>
+                        </div>
+                        <a href="{% url 'logout' %}"
+                           class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-zinc-300 hover:bg-zinc-800 hover:text-white transition-colors">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                stroke-linejoin="round" class="lucide lucide-circle-user">
-                                <circle cx="12" cy="12" r="10" />
-                                <circle cx="12" cy="10" r="3" />
-                                <path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662" />
+                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                 stroke-linejoin="round" class="lucide lucide-log-out text-zinc-400">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                                <polyline points="16 17 21 12 16 7"/>
+                                <line x1="21" x2="9" y1="12" y2="12"/>
                             </svg>
-                            <span class="ml-2">Profile</span>
-                        </a> -->
-                        <a href="{% url 'logout' %}" class="flex items-center px-4 py-2 hover:bg-gray-200">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                stroke-linejoin="round" class="lucide lucide-log-out">
-                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                                <polyline points="16 17 21 12 16 7" />
-                                <line x1="21" x2="9" y1="12" y2="12" />
-                            </svg>
-                            <span class="ml-2">Logout</span>
+                            <span>Cerrar sesión</span>
                         </a>
-
                     </div>
                 </div>
-            </div>
-            <div class="hamburger-menu space-y-2 md:hidden cursor-pointer" id="hamburger-btn" >
-                <span></span>
-                <span></span>
-                <span></span>
+
+                <!-- Hamburger (mantiene 3 spans + clase) -->
+                <div class="hamburger-menu md:hidden cursor-pointer p-2 rounded-lg hover:bg-zinc-800/60 border border-zinc-800 transition flex flex-col gap-1.5 items-center justify-center"
+                     id="hamburger-btn">
+                    <span class="block w-5 h-0.5 bg-zinc-300 rounded"></span>
+                    <span class="block w-5 h-0.5 bg-zinc-300 rounded"></span>
+                    <span class="block w-5 h-0.5 bg-zinc-300 rounded"></span>
+                </div>
             </div>
         </div>
-        <div id="mobile-menu" class="hidden md:hidden bg-[#233b6e] pd-4 px-4 text-center transition-all duration-300 ease-in-out">
-            <div id="nav-links-mobile" class="flex flex-col">
 
-            </div>
-            <div class="border-t border-gray-600 mt-4 pt-4">
-                <a href="#perfil" class="block py-2 text-lg font-medium transition-all hover:text-gray-300">Logout</a>
+        <!-- Mobile menu -->
+        <div id="mobile-menu"
+             class="hidden md:hidden border-t border-zinc-800 bg-zinc-950/95 backdrop-blur-xl transition-all duration-300 ease-in-out">
+            <div class="px-4 py-3">
+                <!-- Búsqueda mobile -->
+                <div class="relative mb-3">
+                    <svg class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500"
+                         xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.3-4.3"/>
+                    </svg>
+                    <input type="text" placeholder="Buscar…"
+                           class="w-full bg-zinc-900 text-sm text-zinc-100 rounded-xl py-2.5 pl-10 pr-4 border border-zinc-800 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 placeholder-zinc-500">
+                </div>
+                <div id="nav-links-mobile" class="flex flex-col gap-0.5"></div>
+                <div class="border-t border-zinc-800 mt-3 pt-3">
+                    <a href="{% url 'logout' %}"
+                       class="flex items-center gap-2.5 px-2 py-2.5 text-sm text-zinc-400 hover:text-white rounded-lg hover:bg-zinc-800/60 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                             stroke-linejoin="round" class="lucide lucide-log-out">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                            <polyline points="16 17 21 12 16 7"/>
+                            <line x1="21" x2="9" y1="12" y2="12"/>
+                        </svg>
+                        <span>Cerrar sesión</span>
+                    </a>
+                </div>
             </div>
         </div>
     </nav>
 
-    <main class="container mx-auto p-8">
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 lg:px-8 py-8">
         {% block content %}
-
         {% endblock content %}
     </main>
-    <script src=" {% static 'js/script.js' %}"></script>
+
+    <script src="{% static 'js/script.js' %}"></script>
 
     {% block extra_js %}
     {% endblock extra_js %}
 </body>
 </html>
-
-
-

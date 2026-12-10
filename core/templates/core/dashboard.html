@@ -3,114 +3,227 @@
 {% block title %}Dashboard{% endblock %}
 
 {% block content %}
-    <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b-2 border-gray-400 pb-2">Dashboard</h2>
-    quitar etiqueta pre...solo activa para debug
-    <pre class="bg-yellow-100 p-4 rounded text-sm mb-4">{{ permissions }}</pre>
 
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+<!-- Header -->
+<div class="mb-8">
+    <p class="text-[11px] font-semibold text-sky-400 uppercase tracking-widest mb-1">Panel de control</p>
+    <h1 class="text-3xl font-bold tracking-tight text-zinc-100">Dashboard</h1>
+    <p class="text-sm text-zinc-500 mt-1">Acceso rápido a los módulos habilitados para tu rol.</p>
+</div>
 
-        {% if permissions.materials > 0 %}
-        <a href="{% url 'materials:materials_list' %}" class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
-            <div class="flex flex-col items-center text-center">
-                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-gem text-teal-500 mb-4"><path d="M6 3h12l3 3-9 15-9-15 3-3Z"/><path d="M6 3h12l3 3-9 15-9-15 3-3Z"/><path d="M6 3 3 6l9 15 9-15-3-3Z"/><path d="M12 3 3 6l9 15-9-15z"/><path d="M12 3 3 6l9 15-9-15z"/></svg>
-                <h3 class="text-xl font-semibold text-gray-800">Materials</h3>
-                <p class="text-gray-500 text-sm mt-1">{%if permissions.materials == 1 %}View only{% else %}Read and write{% endif %}</p>
+<!-- Debug de permisos (colapsable) -->
+<details class="mb-6 group">
+    <summary class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] font-medium text-zinc-500 hover:text-zinc-300 uppercase tracking-widest select-none">
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+             class="transition-transform group-open:rotate-90">
+            <path d="m9 18 6-6-6-6"/>
+        </svg>
+        Permisos (debug)
+    </summary>
+    <pre class="bg-zinc-900/60 border border-zinc-800 p-4 rounded-xl text-xs text-zinc-400 mt-2 overflow-x-auto font-mono">{{ permissions }}</pre>
+</details>
+
+<!-- Grid de módulos -->
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+
+    {% if permissions.materials > 0 %}
+    <a href="{% url 'materials:materials_list' %}"
+       class="group relative bg-zinc-900 border border-zinc-800 rounded-2xl p-5 hover:border-sky-500/40 hover:bg-zinc-900/60 transition-all duration-300 hover:-translate-y-0.5">
+        <div class="flex items-start justify-between mb-4">
+            <div class="h-10 w-10 rounded-lg bg-sky-500/10 border border-sky-500/20 flex items-center justify-center">
+                <span class="text-[10px] font-bold text-sky-400 tracking-widest">MAT</span>
             </div>
-        </a>
-        {% endif %}
+            <svg class="h-4 w-4 text-zinc-700 group-hover:text-sky-400 group-hover:translate-x-0.5 transition-all"
+                 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+            </svg>
+        </div>
+        <h3 class="text-sm font-semibold text-zinc-100 mb-1">Materiales</h3>
+        <p class="text-xs text-zinc-500">
+            {% if permissions.materials == 1 %}Solo lectura{% else %}Lectura y escritura{% endif %}
+        </p>
+    </a>
+    {% endif %}
 
-        {% if permissions.customers > 0 %}
-        <a href="{% url 'customers:customers_list' %}" class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
-            <div class="flex flex-col items-center text-center">
-                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users text-blue-500 mb-4"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></svg>
-                <h3 class="text-xl font-semibold text-gray-800">Customers</h3>
-                <p class="text-gray-500 text-sm mt-1">{%if permissions.customers == 1 %}View only{% else %}Read and write{% endif %}</p>
+    {% if permissions.customers > 0 %}
+    <a href="{% url 'customers:customers_list' %}"
+       class="group relative bg-zinc-900 border border-zinc-800 rounded-2xl p-5 hover:border-indigo-500/40 hover:bg-zinc-900/60 transition-all duration-300 hover:-translate-y-0.5">
+        <div class="flex items-start justify-between mb-4">
+            <div class="h-10 w-10 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center">
+                <span class="text-[10px] font-bold text-indigo-400 tracking-widest">CLI</span>
             </div>
-        </a>
-        {% endif %}
+            <svg class="h-4 w-4 text-zinc-700 group-hover:text-indigo-400 group-hover:translate-x-0.5 transition-all"
+                 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+            </svg>
+        </div>
+        <h3 class="text-sm font-semibold text-zinc-100 mb-1">Clientes</h3>
+        <p class="text-xs text-zinc-500">
+            {% if permissions.customers == 1 %}Solo lectura{% else %}Lectura y escritura{% endif %}
+        </p>
+    </a>
+    {% endif %}
 
-        {% if permissions.suppliers > 0 %}
-        <a href="{% url 'suppliers:suppliers_list' %}" class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
-            <div class="flex flex-col items-center text-center">
-                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-truck text-green-500 mb-4"><path d="M5 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0"/><path d="M12 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0"/><path d="M18 17H9a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-1.5a2.5 2.5 0 0 0 0 5H18"/><path d="M22 14v1"/></svg>
-                <h3 class="text-xl font-semibold text-gray-800">Suppliers</h3>
-                <p class="text-gray-500 text-sm mt-1">{%if permissions.suppliers == 1 %}View only{% else %}Read and write{% endif %}</p>
+    {% if permissions.suppliers > 0 %}
+    <a href="{% url 'suppliers:suppliers_list' %}"
+       class="group relative bg-zinc-900 border border-zinc-800 rounded-2xl p-5 hover:border-emerald-500/40 hover:bg-zinc-900/60 transition-all duration-300 hover:-translate-y-0.5">
+        <div class="flex items-start justify-between mb-4">
+            <div class="h-10 w-10 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
+                <span class="text-[10px] font-bold text-emerald-400 tracking-widest">PRV</span>
             </div>
-        </a>
-        {% endif %}
+            <svg class="h-4 w-4 text-zinc-700 group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all"
+                 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+            </svg>
+        </div>
+        <h3 class="text-sm font-semibold text-zinc-100 mb-1">Proveedores</h3>
+        <p class="text-xs text-zinc-500">
+            {% if permissions.suppliers == 1 %}Solo lectura{% else %}Lectura y escritura{% endif %}
+        </p>
+    </a>
+    {% endif %}
 
-        {% if permissions.purchases > 0 %}
-        <a href="{% url 'purchases:purchase_order_list' %} " class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
-            <div class="flex flex-col items-center text-center">
-                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-cart text-yellow-500 mb-4"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
-                <h3 class="text-xl font-semibold text-gray-800">Purchases</h3>
-                <p class="text-gray-500 text-sm mt-1">{%if permissions.purchases == 1 %}View only{% else %}Read and write{% endif %}</p>
+    {% if permissions.purchases > 0 %}
+    <a href="{% url 'purchases:purchase_order_list' %}"
+       class="group relative bg-zinc-900 border border-zinc-800 rounded-2xl p-5 hover:border-amber-500/40 hover:bg-zinc-900/60 transition-all duration-300 hover:-translate-y-0.5">
+        <div class="flex items-start justify-between mb-4">
+            <div class="h-10 w-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
+                <span class="text-[10px] font-bold text-amber-400 tracking-widest">CMP</span>
             </div>
-        </a>
-        {% endif %}
+            <svg class="h-4 w-4 text-zinc-700 group-hover:text-amber-400 group-hover:translate-x-0.5 transition-all"
+                 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+            </svg>
+        </div>
+        <h3 class="text-sm font-semibold text-zinc-100 mb-1">Compras</h3>
+        <p class="text-xs text-zinc-500">
+            {% if permissions.purchases == 1 %}Solo lectura{% else %}Lectura y escritura{% endif %}
+        </p>
+    </a>
+    {% endif %}
 
-        {% if permissions.sales > 0 %}
-        <a href="#" class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
-            <div class="flex flex-col items-center text-center">
-                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trending-up text-orange-500 mb-4"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
-                <h3 class="text-xl font-semibold text-gray-800">Sales</h3>
-                <p class="text-gray-500 text-sm mt-1">{%if permissions.sales == 1 %}View only{% else %}Read and write{% endif %}</p>
+    {% if permissions.sales > 0 %}
+    <a href="#"
+       class="group relative bg-zinc-900 border border-zinc-800 rounded-2xl p-5 hover:border-orange-500/40 hover:bg-zinc-900/60 transition-all duration-300 hover:-translate-y-0.5">
+        <div class="flex items-start justify-between mb-4">
+            <div class="h-10 w-10 rounded-lg bg-orange-500/10 border border-orange-500/20 flex items-center justify-center">
+                <span class="text-[10px] font-bold text-orange-400 tracking-widest">VTA</span>
             </div>
-        </a>
-        {% endif %}
+            <svg class="h-4 w-4 text-zinc-700 group-hover:text-orange-400 group-hover:translate-x-0.5 transition-all"
+                 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+            </svg>
+        </div>
+        <h3 class="text-sm font-semibold text-zinc-100 mb-1">Ventas</h3>
+        <p class="text-xs text-zinc-500">
+            {% if permissions.sales == 1 %}Solo lectura{% else %}Lectura y escritura{% endif %}
+        </p>
+    </a>
+    {% endif %}
 
-        {% if permissions.inventory > 0 %}
-        <a href="#" class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
-            <div class="flex flex-col items-center text-center">
-                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-package-2 text-purple-500 mb-4"><path d="M3 9.5a2 2 0 0 1-1.28-1.74a1.94 1.94 0 0 1 .53-1.89l7.85-6.84a2.1 2.1 0 0 1 2.75 0l7.85 6.84a1.94 1.94 0 0 1 .53 1.89A2 2 0 0 1 21 9.5a2 2 0 0 1-1 1.73v5.82a2 2 0 0 1-1 1.73l-6.85 4.6a1.9 1.9 0 0 1-2.29 0l-6.85-4.6a2 2 0 0 1-1-1.73V11.23A2 2 0 0 1 3 9.5Z"/><path d="m16 9-4-3-4 3"/><path d="M12 2v6"/><path d="M12 11v11"/></svg>
-                <h3 class="text-xl font-semibold text-gray-800">Inventory</h3>
-                <p class="text-gray-500 text-sm mt-1">{%if permissions.inventory == 1 %}View only{% else %}Read and write{% endif %}</p>
+    {% if permissions.inventory > 0 %}
+    <a href="#"
+       class="group relative bg-zinc-900 border border-zinc-800 rounded-2xl p-5 hover:border-violet-500/40 hover:bg-zinc-900/60 transition-all duration-300 hover:-translate-y-0.5">
+        <div class="flex items-start justify-between mb-4">
+            <div class="h-10 w-10 rounded-lg bg-violet-500/10 border border-violet-500/20 flex items-center justify-center">
+                <span class="text-[10px] font-bold text-violet-400 tracking-widest">STK</span>
             </div>
-        </a>
-        {% endif %}
+            <svg class="h-4 w-4 text-zinc-700 group-hover:text-violet-400 group-hover:translate-x-0.5 transition-all"
+                 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+            </svg>
+        </div>
+        <h3 class="text-sm font-semibold text-zinc-100 mb-1">Inventario</h3>
+        <p class="text-xs text-zinc-500">
+            {% if permissions.inventory == 1 %}Solo lectura{% else %}Lectura y escritura{% endif %}
+        </p>
+    </a>
+    {% endif %}
 
-        {% if permissions.accounting > 0 %}
-        <a href="#" class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
-            <div class="flex flex-col items-center text-center">
-                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-receipt text-cyan-500 mb-4"><path d="M4 2v20a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h8"/><path d="M8 20h8"/><path d="M8 4h8"/><path d="M8 0h8"/></svg>
-                <h3 class="text-xl font-semibold text-gray-800">Accounting</h3>
-                <p class="text-gray-500 text-sm mt-1">{%if permissions.accounting == 1 %}View only{% else %}Read and write{% endif %}</p>
+    {% if permissions.accounting > 0 %}
+    <a href="#"
+       class="group relative bg-zinc-900 border border-zinc-800 rounded-2xl p-5 hover:border-cyan-500/40 hover:bg-zinc-900/60 transition-all duration-300 hover:-translate-y-0.5">
+        <div class="flex items-start justify-between mb-4">
+            <div class="h-10 w-10 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center">
+                <span class="text-[10px] font-bold text-cyan-400 tracking-widest">CON</span>
             </div>
-        </a>
-        {% endif %}
+            <svg class="h-4 w-4 text-zinc-700 group-hover:text-cyan-400 group-hover:translate-x-0.5 transition-all"
+                 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+            </svg>
+        </div>
+        <h3 class="text-sm font-semibold text-zinc-100 mb-1">Contabilidad</h3>
+        <p class="text-xs text-zinc-500">
+            {% if permissions.accounting == 1 %}Solo lectura{% else %}Lectura y escritura{% endif %}
+        </p>
+    </a>
+    {% endif %}
 
-        {% if permissions.reporting > 0 %}
-        <a href="#" class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
-            <div class="flex flex-col items-center text-center">
-                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bar-chart text-red-500 mb-4"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
-                <h3 class="text-xl font-semibold text-gray-800">Reporting</h3>
-                <p class="text-gray-500 text-sm mt-1">{%if permissions.reporting == 1 %}View only{% else %}Read and write{% endif %}</p>
+    {% if permissions.reporting > 0 %}
+    <a href="#"
+       class="group relative bg-zinc-900 border border-zinc-800 rounded-2xl p-5 hover:border-rose-500/40 hover:bg-zinc-900/60 transition-all duration-300 hover:-translate-y-0.5">
+        <div class="flex items-start justify-between mb-4">
+            <div class="h-10 w-10 rounded-lg bg-rose-500/10 border border-rose-500/20 flex items-center justify-center">
+                <span class="text-[10px] font-bold text-rose-400 tracking-widest">INF</span>
             </div>
-        </a>
-        {% endif %}
+            <svg class="h-4 w-4 text-zinc-700 group-hover:text-rose-400 group-hover:translate-x-0.5 transition-all"
+                 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+            </svg>
+        </div>
+        <h3 class="text-sm font-semibold text-zinc-100 mb-1">Reportes</h3>
+        <p class="text-xs text-zinc-500">
+            {% if permissions.reporting == 1 %}Solo lectura{% else %}Lectura y escritura{% endif %}
+        </p>
+    </a>
+    {% endif %}
 
-        {% if permissions.workorders > 0 %}
-        <a href="{% url 'workorders:work_order_list' %}" class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
-            <div class="flex flex-col items-center text-center">
-                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-indigo-500 mb-4">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                    <polyline points="14 2 14 8 20 8"/>
-                    <line x1="16" y1="13" x2="8" y2="13"/>
-                    <line x1="16" y1="17" x2="8" y2="17"/>
-                    <polyline points="10 9 9 9 8 9"/>
-                </svg>
-                <h3 class="text-xl font-semibold text-gray-800">Work Orders</h3>
-                <p class="text-gray-500 text-sm mt-1">{% if permissions.workorders == 1 %}View only{% else %}Read and write{% endif %}</p>
+    {% if permissions.workorders > 0 %}
+    <a href="{% url 'workorders:work_order_list' %}"
+       class="group relative bg-zinc-900 border border-zinc-800 rounded-2xl p-5 hover:border-fuchsia-500/40 hover:bg-zinc-900/60 transition-all duration-300 hover:-translate-y-0.5">
+        <div class="flex items-start justify-between mb-4">
+            <div class="h-10 w-10 rounded-lg bg-fuchsia-500/10 border border-fuchsia-500/20 flex items-center justify-center">
+                <span class="text-[10px] font-bold text-fuchsia-400 tracking-widest">OT</span>
             </div>
-        </a>
-        {% endif %}
+            <svg class="h-4 w-4 text-zinc-700 group-hover:text-fuchsia-400 group-hover:translate-x-0.5 transition-all"
+                 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+            </svg>
+        </div>
+        <h3 class="text-sm font-semibold text-zinc-100 mb-1">Órdenes de trabajo</h3>
+        <p class="text-xs text-zinc-500">
+            {% if permissions.workorders == 1 %}Solo lectura{% else %}Lectura y escritura{% endif %}
+        </p>
+    </a>
+    {% endif %}
 
+</div>
 
-
-        {% if permissions.materials == 0 and permissions.customers == 0 and permissions.suppliers == 0 and permissions.purchases == 0 and permissions.sales == 0 and permissions.inventory == 0 and permissions.accounting == 0 and permissions.reporting == 0 and permissions.workorders == 0 %}
-            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-md mt-8">
-                <h4 class="font-bold">You don't have permissions assigned</h4>
-            </div>
-        {% endif %}
+<!-- Sin permisos -->
+{% if permissions.materials == 0 and permissions.customers == 0 and permissions.suppliers == 0 and permissions.purchases == 0 and permissions.sales == 0 and permissions.inventory == 0 and permissions.accounting == 0 and permissions.reporting == 0 and permissions.workorders == 0 %}
+<div class="mt-8 flex items-start gap-3 bg-red-500/5 border border-red-500/20 rounded-xl px-4 py-3.5">
+    <svg class="h-5 w-5 text-red-400 flex-shrink-0 mt-0.5" xmlns="http://www.w3.org/2000/svg"
+         viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" x2="12" y1="8" y2="12"/>
+        <line x1="12" x2="12.01" y1="16" y2="16"/>
+    </svg>
+    <div>
+        <p class="text-sm font-semibold text-red-300">Sin permisos asignados</p>
+        <p class="text-xs text-red-400/80 mt-0.5">Contactá al administrador para que te asigne acceso a los módulos.</p>
     </div>
+</div>
+{% endif %}
+
 {% endblock %}
