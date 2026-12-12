@@ -51,9 +51,13 @@ INSTALLED_APPS = [
 
 AUTH_USER_MODEL = 'users.User'
 
-LOGIN_URL = '/users/login'
-LOGIN_REDIRECT_URL = '/users/dashboard'
-LOGOUT_REDIRECT_URL = '/users/login'
+#LOGIN_URL = '/users/login'
+#LOGIN_REDIRECT_URL = '/users/dashboard'
+#LOGOUT_REDIRECT_URL = '/users/login'
+
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'dashboard'
+LOGOUT_REDIRECT_URL = 'login'
 
 
 
@@ -121,8 +125,8 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
-LANGUAGE_CODE = 'es-es'
-
+#LANGUAGE_CODE = 'es-es'
+LANGUAGE_CODE = 'es-cl'
 TIME_ZONE = 'America/Santiago' 
 
 USE_I18N = True

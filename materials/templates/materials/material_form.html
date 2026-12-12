@@ -2,85 +2,144 @@
 {% load static %}
 
 {% block title %}
-{% if material %}Edit Material{% else %}Create New Material{% endif %}
+{% if material %}Editar material{% else %}Nuevo material{% endif %}
 {% endblock %}
 
 {% block content %}
 
-<h2 class="text-3xl font-bold text-gray-800 mb-6 border-b-2 border-gray-400 pb-2" >Materials</h2>
+<!-- Header -->
+<div class="mb-8">
+    <nav class="flex items-center gap-1.5 text-[11px] font-medium text-zinc-500 uppercase tracking-widest mb-2">
+        <a href="{% url 'materials:materials_list' %}" class="hover:text-sky-400 transition-colors">Materiales</a>
+        <span class="text-zinc-700">/</span>
+        <span class="text-zinc-400">{% if material %}Editar{% else %}Nuevo{% endif %}</span>
+    </nav>
+    <h1 class="text-3xl font-bold tracking-tight text-zinc-100">
+        {% if material %}Editar material{% else %}Nuevo material{% endif %}
+    </h1>
+    <p class="text-sm text-zinc-500 mt-1">
+        {% if material %}Actualiza los datos del material.{% else %}Registra un nuevo papel, tinta o insumo.{% endif %}
+    </p>
+</div>
 
-<div class="max-w-xl mx-auto bg-white p-8 rounded-lg shadow-md mt-10">
-    <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b-2 border-gray-400 pb-2" >{% if material %}Edit Material{% else %}Create New Material{% endif %}</h2>
-    <form method="post" class="space-y-6">
-        {%  csrf_token %}
+<!-- Card -->
+<div class="max-w-3xl mx-auto">
+    <form method="post"
+          class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 md:p-8 space-y-8">
+        {% csrf_token %}
+
         {% if form.non_field_errors %}
-        <div class="bg-red-100 border-1-4 border-red-500 text-red-700 p-4 mb-4 rounded" role="alert">
-            {{form.non_field_errors}}
+        <div class="flex items-start gap-3 bg-red-500/5 border border-red-500/20 rounded-xl px-4 py-3.5" role="alert">
+            <svg class="h-5 w-5 text-red-400 flex-shrink-0 mt-0.5" xmlns="http://www.w3.org/2000/svg"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" x2="12" y1="8" y2="12"/>
+                <line x1="12" x2="12.01" y1="16" y2="16"/>
+            </svg>
+            <div class="text-sm text-red-300">{{ form.non_field_errors }}</div>
         </div>
         {% endif %}
-        <div class="space-y-4">
-            <div class="flex items-center space-x-4">
-                <label for="{{ form.id_material.id_for_label}}" class="block text-sm font-medium text-gray-700 w-1/3">ID Material</label>
-                <div class="mt-1 w-2/3">
-                    <input type="text" name="{{ form.id_material.html_name }}" id="{{form.id_material.id_for_label}}" value="{{form.id_material.value|default:''}}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus: outline-none focus:ring-2 focus:ring-[#233b6e]">
-                {% if form.id_material.errors %}
-                <div class="bg-red-100 border-1-4 border-red-500 text-red-700 p-2 mt-1 rounded text-sm">
-                    {{ form.id_material.errors }}   
+
+        <!-- SECCIÓN: Identificación -->
+        <fieldset class="space-y-4">
+            <legend class="text-[11px] font-semibold text-sky-400 uppercase tracking-widest mb-3 pb-2 border-b border-zinc-800 w-full">
+                Identificación
+            </legend>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="{{ form.id_material.id_for_label }}" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                        ID Material
+                    </label>
+                    <input type="text" name="{{ form.id_material.html_name }}" id="{{ form.id_material.id_for_label }}"
+                           value="{{ form.id_material.value|default:'' }}"
+                           class="w-full bg-zinc-950 text-sm text-zinc-100 rounded-lg border border-zinc-800 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 px-3 py-2.5 placeholder-zinc-600 transition
+                                  {% if form.id_material.errors %}border-red-500/50{% endif %}">
+                    {% if form.id_material.errors %}
+                    <p class="mt-1.5 text-xs text-red-400">{{ form.id_material.errors }}</p>
+                    {% endif %}
                 </div>
-                {% endif %}
+                <div>
+                    <label for="{{ form.name.id_for_label }}" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                        Nombre
+                    </label>
+                    <input type="text" name="{{ form.name.html_name }}" id="{{ form.name.id_for_label }}"
+                           value="{{ form.name.value|default:'' }}"
+                           class="w-full bg-zinc-950 text-sm text-zinc-100 rounded-lg border border-zinc-800 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 px-3 py-2.5 placeholder-zinc-600 transition
+                                  {% if form.name.errors %}border-red-500/50{% endif %}">
+                    {% if form.name.errors %}
+                    <p class="mt-1.5 text-xs text-red-400">{{ form.name.errors }}</p>
+                    {% endif %}
+                </div>
+                <div class="md:col-span-2">
+                    <label for="{{ form.description.id_for_label }}" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                        Descripción
+                    </label>
+                    <input type="text" name="{{ form.description.html_name }}" id="{{ form.description.id_for_label }}"
+                           value="{{ form.description.value|default:'' }}"
+                           placeholder="Ej. Papel couché 300g mate"
+                           class="w-full bg-zinc-950 text-sm text-zinc-100 rounded-lg border border-zinc-800 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 px-3 py-2.5 placeholder-zinc-600 transition
+                                  {% if form.description.errors %}border-red-500/50{% endif %}">
+                    {% if form.description.errors %}
+                    <p class="mt-1.5 text-xs text-red-400">{{ form.description.errors }}</p>
+                    {% endif %}
                 </div>
             </div>
-            <div class="flex items-center space-x-4">
-                <label for="{{ form.name.id_for_label}}" class="block text-sm font-medium text-gray-700 w-1/3">Name</label>
-                <div class="mt-1 w-2/3">
-                    <input type="text" name="{{ form.name.html_name }}" id="{{form.name.id_for_label}}" value="{{form.name.value|default:''}}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus: outline-none focus:ring-2 focus:ring-[#233b6e]">
-                </div>
-            </div>
-            <div class="flex items-center space-x-4">
-                <label for="{{ form.description.id_for_label}}" class="block text-sm font-medium text-gray-700 w-1/3">Description</label>
-                <div class="mt-1 w-2/3">
-                    <input type="text" name="{{ form.description.html_name }}" id="{{form.description.id_for_label}}" value="{{form.description.value|default:''}}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus: outline-none focus:ring-2 focus:ring-[#233b6e]">
-                </div>
-            </div>
-            <div class="flex items-center space-x-4">
-                <label for="{{ form.unit.id_for_label}}" class="block text-sm font-medium text-gray-700 w-1/3">Unit</label>
-                <div class="mt-1 w-2/3">
+        </fieldset>
+
+        <!-- SECCIÓN: Clasificación -->
+        <fieldset class="space-y-4">
+            <legend class="text-[11px] font-semibold text-sky-400 uppercase tracking-widest mb-3 pb-2 border-b border-zinc-800 w-full">
+                Clasificación
+            </legend>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+                <!-- Unit (select del form, estilizado con [&_select]:...) -->
+                <div class="[&_select]:w-full [&_select]:bg-zinc-950 [&_select]:text-sm [&_select]:text-zinc-100 [&_select]:rounded-lg [&_select]:border [&_select]:border-zinc-800 [&_select]:focus:outline-none [&_select]:focus:border-sky-500/50 [&_select]:focus:ring-2 [&_select]:focus:ring-sky-500/20 [&_select]:px-3 [&_select]:py-2.5 [&_select]:transition">
+                    <label for="{{ form.unit.id_for_label }}" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                        Unidad
+                    </label>
                     {{ form.unit }}
                     {% if form.unit.errors %}
-                    <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-2 mt-1 rounded text-sm">
-                        {{ form.unit.errors }}
-                    </div>
+                    <p class="mt-1.5 text-xs text-red-400">{{ form.unit.errors }}</p>
                     {% endif %}
                 </div>
-            </div>
-            <div class="flex items-center space-x-4">
-                <label for="{{ form.material_type.id_for_label}}" class="block text-sm font-medium text-gray-700 w-1/3">Material Type</label>
-                <div class="mt-1 w-2/3">
+
+                <!-- Material Type -->
+                <div class="[&_select]:w-full [&_select]:bg-zinc-950 [&_select]:text-sm [&_select]:text-zinc-100 [&_select]:rounded-lg [&_select]:border [&_select]:border-zinc-800 [&_select]:focus:outline-none [&_select]:focus:border-sky-500/50 [&_select]:focus:ring-2 [&_select]:focus:ring-sky-500/20 [&_select]:px-3 [&_select]:py-2.5 [&_select]:transition">
+                    <label for="{{ form.material_type.id_for_label }}" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                        Tipo de material
+                    </label>
                     {{ form.material_type }}
                     {% if form.material_type.errors %}
-                    <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-2 mt-1 rounded text-sm">
-                        {{ form.material_type.errors }}
-                    </div>
+                    <p class="mt-1.5 text-xs text-red-400">{{ form.material_type.errors }}</p>
                     {% endif %}
                 </div>
-            </div>
-            <div class="flex items-center space-x-4">
-                <label for="{{ form.status.id_for_label}}" class="block text-sm font-medium text-gray-700 w-1/3">Status</label>
-                <div class="mt-1 w-2/3">
-                    <div class="mt-1 w-2/3">
+
+                <!-- Status -->
+                <div class="[&_select]:w-full [&_select]:bg-zinc-950 [&_select]:text-sm [&_select]:text-zinc-100 [&_select]:rounded-lg [&_select]:border [&_select]:border-zinc-800 [&_select]:focus:outline-none [&_select]:focus:border-sky-500/50 [&_select]:focus:ring-2 [&_select]:focus:ring-sky-500/20 [&_select]:px-3 [&_select]:py-2.5 [&_select]:transition">
+                    <label for="{{ form.status.id_for_label }}" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                        Estado
+                    </label>
                     {{ form.status }}
                     {% if form.status.errors %}
-                    <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-2 mt-1 rounded text-sm">
-                        {{ form.status.errors }}
-                    </div>
-                    {% endif %}      
+                    <p class="mt-1.5 text-xs text-red-400">{{ form.status.errors }}</p>
+                    {% endif %}
                 </div>
-                </div>
+
             </div>
-        </div>
-        <div class="flex justify-end space-x-4">
-            <a href="{% url 'materials:materials_list' %}" class="bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded-lg transition-colors duration-300 hover:bg-gray-400">Cancel</a>
-            <button type="submit" class="bg-[#233b6e] text-white font-semibold py-2 px-6 rounded-lg transition-colors duration-300 hover:bg-[#1a2c53]">{% if material %}Edit{% else %}Create{% endif %}</button>
+        </fieldset>
+
+        <!-- Footer -->
+        <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-6 border-t border-zinc-800">
+            <a href="{% url 'materials:materials_list' %}"
+               class="w-full sm:w-auto text-center bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium text-sm px-5 py-2.5 rounded-lg transition-colors">
+                Cancelar
+            </a>
+            <button type="submit"
+                    class="w-full sm:w-auto bg-sky-500 hover:bg-sky-400 text-zinc-950 font-semibold text-sm px-6 py-2.5 rounded-lg transition-colors shadow-lg shadow-sky-500/20">
+                {% if material %}Guardar cambios{% else %}Crear material{% endif %}
+            </button>
         </div>
     </form>
 </div>

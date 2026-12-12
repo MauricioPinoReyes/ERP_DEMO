@@ -1,56 +1,145 @@
 {% extends 'core/base.html' %}
 {% load static %}
-{% block title %}{{ title }} - ERP DEMO{% endblock %}
+
+{% block title %}{{ title }} · 2M2S Prisma{% endblock %}
 
 {% block content %}
-<div class="max-w-5xl mx-auto">
-    <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b-2 border-gray-400 pb-2">{{ title }}</h2>
-    
-    <form method="post" class="bg-white p-6 rounded-lg shadow-md" id="work-order-form">
+
+<!-- Header -->
+<div class="max-w-6xl mx-auto mb-8">
+    <nav class="flex items-center gap-1.5 text-[11px] font-medium text-zinc-500 uppercase tracking-widest mb-2">
+        <a href="{% url 'workorders:work_order_list' %}" class="hover:text-sky-400 transition-colors">Órdenes de trabajo</a>
+        <span class="text-zinc-700">/</span>
+        <span class="text-zinc-400">{% if work_order %}Editar{% else %}Nueva{% endif %}</span>
+    </nav>
+    <h1 class="text-3xl font-bold tracking-tight text-zinc-100">{{ title }}</h1>
+    <p class="text-sm text-zinc-500 mt-1">
+        {% if work_order %}Actualiza los datos de la OT, materiales y tareas.{% else %}Crea una nueva orden, define materiales estimados y tareas.{% endif %}
+    </p>
+</div>
+
+<!-- Card principal -->
+<div class="max-w-6xl mx-auto">
+    <form method="post" class="space-y-6 [color-scheme:dark]" id="work-order-form">
         {% csrf_token %}
-        
-        <!-- Datos principales de la OT -->
-        <div class="mb-8">
-            <h3 class="text-xl font-semibold text-gray-800 mb-4">Work Order Information</h3>
+
+        <!-- SECCIÓN: Información de la OT -->
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 md:p-8 space-y-4
+                    [&_input:not([type=checkbox]):not([type=hidden])]:w-full
+                    [&_input:not([type=checkbox]):not([type=hidden])]:bg-zinc-950
+                    [&_input:not([type=checkbox]):not([type=hidden])]:text-sm
+                    [&_input:not([type=checkbox]):not([type=hidden])]:text-zinc-100
+                    [&_input:not([type=checkbox]):not([type=hidden])]:rounded-lg
+                    [&_input:not([type=checkbox]):not([type=hidden])]:border
+                    [&_input:not([type=checkbox]):not([type=hidden])]:border-zinc-800
+                    [&_input:not([type=checkbox]):not([type=hidden])]:px-3
+                    [&_input:not([type=checkbox]):not([type=hidden])]:py-2.5
+                    [&_input:not([type=checkbox]):not([type=hidden])]:focus:outline-none
+                    [&_input:not([type=checkbox]):not([type=hidden])]:focus:border-sky-500/50
+                    [&_input:not([type=checkbox]):not([type=hidden])]:focus:ring-2
+                    [&_input:not([type=checkbox]):not([type=hidden])]:focus:ring-sky-500/20
+                    [&_textarea]:w-full
+                    [&_textarea]:bg-zinc-950
+                    [&_textarea]:text-sm
+                    [&_textarea]:text-zinc-100
+                    [&_textarea]:rounded-lg
+                    [&_textarea]:border
+                    [&_textarea]:border-zinc-800
+                    [&_textarea]:px-3
+                    [&_textarea]:py-2.5
+                    [&_textarea]:focus:outline-none
+                    [&_textarea]:focus:border-sky-500/50
+                    [&_textarea]:focus:ring-2
+                    [&_textarea]:focus:ring-sky-500/20
+                    [&_select]:w-full
+                    [&_select]:bg-zinc-950
+                    [&_select]:text-sm
+                    [&_select]:text-zinc-100
+                    [&_select]:rounded-lg
+                    [&_select]:border
+                    [&_select]:border-zinc-800
+                    [&_select]:px-3
+                    [&_select]:py-2.5
+                    [&_select]:focus:outline-none
+                    [&_select]:focus:border-sky-500/50
+                    [&_select]:focus:ring-2
+                    [&_select]:focus:ring-sky-500/20
+                    [&_input[type=checkbox]]:accent-rose-500
+                    [&_input[type=checkbox]]:w-4
+                    [&_input[type=checkbox]]:h-4">
+            <legend class="text-[11px] font-semibold text-sky-400 uppercase tracking-widest pb-2 border-b border-zinc-800 w-full">
+                Información de la orden
+            </legend>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {% for field in form %}
                 <div class="{% if field.name == 'notes' or field.name == 'product_description' %}md:col-span-2{% endif %}">
-                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ field.label }}</label>
+                    <label class="block text-xs font-medium text-zinc-300 mb-1.5">{{ field.label }}</label>
                     {{ field }}
                     {% if field.errors %}
-                        <p class="text-red-500 text-xs mt-1">{{ field.errors.0 }}</p>
+                        <p class="text-rose-400 text-xs mt-1">{{ field.errors.0 }}</p>
                     {% endif %}
                 </div>
                 {% endfor %}
             </div>
         </div>
-        
-        <!-- Materiales estimados (Formset dinámico) -->
-        <div class="mb-8">
-            <h3 class="text-xl font-semibold text-gray-800 mb-4 border-b pb-2">Estimated Materials</h3>
+
+        <!-- SECCIÓN: Materiales estimados -->
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 md:p-8 space-y-4">
+            <legend class="text-[11px] font-semibold text-sky-400 uppercase tracking-widest pb-2 border-b border-zinc-800 w-full">
+                Materiales estimados
+            </legend>
             {{ material_formset.management_form }}
-            
+
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200" id="materials-table">
-                    <thead class="bg-gray-50">
+                <table class="min-w-full" id="materials-table">
+                    <thead class="bg-zinc-950/40 border-b border-zinc-800">
                         <tr>
-                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Material</th>
-                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Quantity</th>
-                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Unit Cost</th>
-                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Delete</th>
+                            <th class="px-4 py-2.5 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Material</th>
+                            <th class="px-4 py-2.5 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Cantidad</th>
+                            <th class="px-4 py-2.5 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Costo unitario</th>
+                            <th class="px-4 py-2.5 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Quitar</th>
                         </tr>
                     </thead>
-                    <tbody class="bg-white divide-y divide-gray-200" id="materials-body">
+                    <tbody class="divide-y divide-zinc-800/70" id="materials-body"
+                           [&_input:not([type=checkbox])]:w-full
+                           [&_input:not([type=checkbox])]:bg-zinc-950
+                           [&_input:not([type=checkbox])]:text-sm
+                           [&_input:not([type=checkbox])]:text-zinc-100
+                           [&_input:not([type=checkbox])]:rounded-md
+                           [&_input:not([type=checkbox])]:border
+                           [&_input:not([type=checkbox])]:border-zinc-800
+                           [&_input:not([type=checkbox])]:px-2
+                           [&_input:not([type=checkbox])]:py-1.5
+                           [&_input:not([type=checkbox])]:focus:outline-none
+                           [&_input:not([type=checkbox])]:focus:border-sky-500/50
+                           [&_input:not([type=checkbox])]:focus:ring-2
+                           [&_input:not([type=checkbox])]:focus:ring-sky-500/20
+                           [&_select]:w-full
+                           [&_select]:bg-zinc-950
+                           [&_select]:text-sm
+                           [&_select]:text-zinc-100
+                           [&_select]:rounded-md
+                           [&_select]:border
+                           [&_select]:border-zinc-800
+                           [&_select]:px-2
+                           [&_select]:py-1.5
+                           [&_select]:focus:outline-none
+                           [&_select]:focus:border-sky-500/50
+                           [&_select]:focus:ring-2
+                           [&_select]:focus:ring-sky-500/20
+                           [&_input[type=checkbox]]:accent-rose-500
+                           [&_input[type=checkbox]]:w-4
+                           [&_input[type=checkbox]]:h-4">
                         {% for form in material_formset %}
-                        <tr class="material-row" data-form-index="{{ forloop.counter0 }}">
-                            <td class="px-4 py-2">{{ form.material }}</td>
-                            <td class="px-4 py-2">{{ form.estimated_quantity }}</td>
-                            <td class="px-4 py-2">{{ form.unit_cost }}</td>
-                            <td class="px-4 py-2">
+                        <tr class="material-row hover:bg-zinc-800/30 transition-colors" data-form-index="{{ forloop.counter0 }}">
+                            <td class="px-4 py-2.5">{{ form.material }}</td>
+                            <td class="px-4 py-2.5">{{ form.estimated_quantity }}</td>
+                            <td class="px-4 py-2.5">{{ form.unit_cost }}</td>
+                            <td class="px-4 py-2.5">
                                 {% if form.instance.pk %}
                                     {{ form.DELETE }}
                                 {% else %}
-                                    <button type="button" class="remove-row text-red-600 hover:text-red-900 text-sm">Remove</button>
+                                    <button type="button" class="remove-row text-rose-400 hover:text-rose-300 text-sm font-medium transition-colors">Quitar</button>
                                 {% endif %}
                             </td>
                             {{ form.id }}
@@ -59,43 +148,78 @@
                     </tbody>
                 </table>
             </div>
-            
-            <!-- ✅ Botón debajo de la tabla -->
+
             <div class="mt-4">
-                <button type="button" id="add-material-btn" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition text-sm">
-                    + Add Material Row
+                <button type="button" id="add-material-btn"
+                        class="inline-flex items-center gap-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 font-medium text-sm px-3.5 py-2 rounded-lg transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14"/><path d="M12 5v14"/>
+                    </svg>
+                    Agregar material
                 </button>
             </div>
         </div>
-        
-        <!-- Tareas (Formset dinámico) -->
-        <div class="mb-8">
-            <h3 class="text-xl font-semibold text-gray-800 mb-4 border-b pb-2">Tasks / Operations</h3>
+
+        <!-- SECCIÓN: Tareas / Operaciones -->
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 md:p-8 space-y-4">
+            <legend class="text-[11px] font-semibold text-sky-400 uppercase tracking-widest pb-2 border-b border-zinc-800 w-full">
+                Tareas / Operaciones
+            </legend>
             {{ task_formset.management_form }}
-            
+
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200" id="tasks-table">
-                    <thead class="bg-gray-50">
+                <table class="min-w-full" id="tasks-table">
+                    <thead class="bg-zinc-950/40 border-b border-zinc-800">
                         <tr>
-                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Position</th>
-                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Task Name</th>
-                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
-                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Est. Hours</th>
-                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Delete</th>
+                            <th class="px-4 py-2.5 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Posición</th>
+                            <th class="px-4 py-2.5 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Nombre</th>
+                            <th class="px-4 py-2.5 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Descripción</th>
+                            <th class="px-4 py-2.5 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Horas est.</th>
+                            <th class="px-4 py-2.5 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Quitar</th>
                         </tr>
                     </thead>
-                    <tbody class="bg-white divide-y divide-gray-200" id="tasks-body">
+                    <tbody class="divide-y divide-zinc-800/70" id="tasks-body"
+                           [&_input:not([type=checkbox])]:w-full
+                           [&_input:not([type=checkbox])]:bg-zinc-950
+                           [&_input:not([type=checkbox])]:text-sm
+                           [&_input:not([type=checkbox])]:text-zinc-100
+                           [&_input:not([type=checkbox])]:rounded-md
+                           [&_input:not([type=checkbox])]:border
+                           [&_input:not([type=checkbox])]:border-zinc-800
+                           [&_input:not([type=checkbox])]:px-2
+                           [&_input:not([type=checkbox])]:py-1.5
+                           [&_input:not([type=checkbox])]:focus:outline-none
+                           [&_input:not([type=checkbox])]:focus:border-sky-500/50
+                           [&_input:not([type=checkbox])]:focus:ring-2
+                           [&_input:not([type=checkbox])]:focus:ring-sky-500/20
+                           [&_textarea]:w-full
+                           [&_textarea]:bg-zinc-950
+                           [&_textarea]:text-sm
+                           [&_textarea]:text-zinc-100
+                           [&_textarea]:rounded-md
+                           [&_textarea]:border
+                           [&_textarea]:border-zinc-800
+                           [&_textarea]:px-2
+                           [&_textarea]:py-1.5
+                           [&_textarea]:focus:outline-none
+                           [&_textarea]:focus:border-sky-500/50
+                           [&_textarea]:focus:ring-2
+                           [&_textarea]:focus:ring-sky-500/20
+                           [&_input[type=checkbox]]:accent-rose-500
+                           [&_input[type=checkbox]]:w-4
+                           [&_input[type=checkbox]]:h-4">
                         {% for form in task_formset %}
-                        <tr class="task-row" data-form-index="{{ forloop.counter0 }}">
-                            <td class="px-4 py-2">{{ form.position }}</td>
-                            <td class="px-4 py-2">{{ form.task_name }}</td>
-                            <td class="px-4 py-2">{{ form.description }}</td>
-                            <td class="px-4 py-2">{{ form.estimated_hours }}</td>
-                            <td class="px-4 py-2">
+                        <tr class="task-row hover:bg-zinc-800/30 transition-colors" data-form-index="{{ forloop.counter0 }}">
+                            <td class="px-4 py-2.5">{{ form.position }}</td>
+                            <td class="px-4 py-2.5">{{ form.task_name }}</td>
+                            <td class="px-4 py-2.5">{{ form.description }}</td>
+                            <td class="px-4 py-2.5">{{ form.estimated_hours }}</td>
+                            <td class="px-4 py-2.5">
                                 {% if form.instance.pk %}
                                     {{ form.DELETE }}
                                 {% else %}
-                                    <button type="button" class="remove-row text-red-600 hover:text-red-900 text-sm">Remove</button>
+                                    <button type="button" class="remove-row text-rose-400 hover:text-rose-300 text-sm font-medium transition-colors">Quitar</button>
                                 {% endif %}
                             </td>
                             {{ form.id }}
@@ -104,47 +228,39 @@
                     </tbody>
                 </table>
             </div>
-            
-            <!-- ✅ Botón debajo de la tabla -->
+
             <div class="mt-4">
-                <button type="button" id="add-task-btn" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition text-sm">
-                    + Add Task Row
+                <button type="button" id="add-task-btn"
+                        class="inline-flex items-center gap-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 font-medium text-sm px-3.5 py-2 rounded-lg transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14"/><path d="M12 5v14"/>
+                    </svg>
+                    Agregar tarea
                 </button>
             </div>
         </div>
-        
-        <!-- Botones -->
-        <div class="flex justify-end space-x-3">
-            <a href="{% url 'workorders:work_order_list' %}" 
-               class="bg-gray-300 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-400 transition">
-                Cancel
+
+        <!-- Footer acciones -->
+        <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-2">
+            <a href="{% url 'workorders:work_order_list' %}"
+               class="w-full sm:w-auto text-center bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium text-sm px-5 py-2.5 rounded-lg transition-colors">
+                Cancelar
             </a>
-            <button type="submit" 
-                    class="bg-[#233b6e] text-white px-6 py-2 rounded-lg hover:bg-[#1c305a] transition">
-                {% if work_order %}Save Changes{% else %}Create & Assign Personnel →{% endif %}
+            <button type="submit"
+                    class="w-full sm:w-auto bg-sky-500 hover:bg-sky-400 text-zinc-950 font-semibold text-sm px-6 py-2.5 rounded-lg transition-colors shadow-lg shadow-sky-500/20">
+                {% if work_order %}Guardar cambios{% else %}Crear y asignar personal →{% endif %}
             </button>
         </div>
     </form>
 </div>
 
-<style>
-    input[type="text"], input[type="number"], input[type="date"], select, textarea {
-        width: 100%;
-        padding: 0.5rem 0.75rem;
-        border: 1px solid #d1d5db;
-        border-radius: 0.5rem;
-    }
-    
-    input:focus, select:focus, textarea:focus {
-        outline: none;
-        border-color: #233b6e;
-        box-shadow: 0 0 0 3px rgba(35, 59, 110, 0.1);
-    }
-</style>
+{% endblock %}
 
+{% block extra_js %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    
+
     // ==========================================
     // FUNCIÓN GENÉRICA PARA FORMSETS DINÁMICOS
     // ==========================================
@@ -152,52 +268,44 @@ document.addEventListener('DOMContentLoaded', function() {
         const table = document.getElementById(tableId);
         const tbody = document.getElementById(bodyId);
         const addBtn = document.getElementById(addBtnId);
-        
-        // Verificar que todos los elementos existan
+
         if (!table || !tbody || !addBtn) {
             console.warn(`Elementos no encontrados para ${formPrefix}`);
             return;
         }
-        
+
         const totalFormsInput = document.getElementById(`id_${formPrefix}-TOTAL_FORMS`);
         if (!totalFormsInput) {
             console.warn(`TOTAL_FORMS no encontrado para ${formPrefix}`);
             return;
         }
-        
-        // Obtener la primera fila como plantilla (si existe)
+
         const rows = tbody.querySelectorAll(`.${rowClass}`);
         let templateRow = null;
-        
+
         if (rows.length > 0) {
-            // Usar la última fila como plantilla y ocultarla
             templateRow = rows[rows.length - 1];
             templateRow.style.display = 'none';
             templateRow.classList.add('formset-template');
         } else {
-            // Si no hay filas, crear una plantilla vacía desde la primera fila del thead
             console.warn(`No hay filas iniciales para ${formPrefix}. El botón no funcionará hasta que haya al menos una fila.`);
             return;
         }
-        
-        // Función para agregar una nueva fila
+
         addBtn.addEventListener('click', function() {
             const currentCount = parseInt(totalFormsInput.value);
-            
-            // Clonar la plantilla
+
             const newRow = templateRow.cloneNode(true);
             newRow.style.display = '';
             newRow.classList.remove('formset-template');
             newRow.setAttribute('data-form-index', currentCount);
-            
-            // Actualizar los índices de todos los campos
+
             const fields = newRow.querySelectorAll('input, select, textarea');
             fields.forEach(field => {
                 const name = field.name;
                 const id = field.id;
-                
+
                 if (name) {
-                    // Reemplazar el índice: prefix-0- -> prefix-N-
                     const regex = new RegExp(`${formPrefix}-\\d+-`);
                     field.name = name.replace(regex, `${formPrefix}-${currentCount}-`);
                 }
@@ -205,28 +313,23 @@ document.addEventListener('DOMContentLoaded', function() {
                     const regex = new RegExp(`${formPrefix}-\\d+-`);
                     field.id = id.replace(regex, `${formPrefix}-${currentCount}-`);
                 }
-                
-                // Limpiar el valor (excepto checkboxes)
+
                 if (field.type !== 'checkbox') {
                     field.value = '';
                 } else {
                     field.checked = false;
                 }
             });
-            
-            // Agregar el botón "Remove" si no existe
+
             const deleteCell = newRow.querySelector('td:last-child');
             if (deleteCell && !deleteCell.querySelector('.remove-row')) {
-                deleteCell.innerHTML = '<button type="button" class="remove-row text-red-600 hover:text-red-900 text-sm">Remove</button>';
+                deleteCell.innerHTML = '<button type="button" class="remove-row text-rose-400 hover:text-rose-300 text-sm font-medium transition-colors">Quitar</button>';
             }
-            
-            // Agregar la fila al tbody
+
             tbody.appendChild(newRow);
-            
-            // Actualizar el contador total
+
             totalFormsInput.value = currentCount + 1;
-            
-            // Agregar evento al botón "Remove" de la nueva fila
+
             const removeBtn = newRow.querySelector('.remove-row');
             if (removeBtn) {
                 removeBtn.addEventListener('click', function() {
@@ -234,25 +337,20 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
             }
         });
-        
-        // Agregar eventos "Remove" a las filas existentes
+
         tbody.querySelectorAll('.remove-row').forEach(btn => {
             btn.addEventListener('click', function() {
                 const row = this.closest('tr');
-                // Si es la plantilla, no la eliminamos
                 if (!row.classList.contains('formset-template')) {
                     row.remove();
                 }
             });
         });
     }
-    
-    // ==========================================
-    // INICIALIZAR FORMSETS
-    // ==========================================
+
     setupDynamicFormset('materials-table', 'materials-body', 'add-material-btn', 'materials', 'material-row');
     setupDynamicFormset('tasks-table', 'tasks-body', 'add-task-btn', 'tasks', 'task-row');
-    
+
 });
 </script>
 {% endblock %}

@@ -16,17 +16,18 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from core.views import landing   
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('users.urls')),  # posible problema de rutas, ver comentarios abajo
-    path('', include('core.urls')),  # # posible problema de rutas, ver comentarios abajo
+    path('', landing, name='landing'),     
+    path('', include('users.urls')),
+    path('', include('core.urls')),
     path('materials/', include('materials.urls')),
     path('suppliers/', include('suppliers.urls')),
     path('customers/', include('customers.urls')),
     path('purchases/', include('purchases.urls')),
-    path('workorders/', include('workorders.urls')), 
-
+    path('workorders/', include('workorders.urls')),
 ]
 
 

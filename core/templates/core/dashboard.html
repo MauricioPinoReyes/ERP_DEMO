@@ -12,6 +12,7 @@
 </div>
 
 <!-- Debug de permisos (colapsable) -->
+ <!--
 <details class="mb-6 group">
     <summary class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] font-medium text-zinc-500 hover:text-zinc-300 uppercase tracking-widest select-none">
         <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
@@ -23,6 +24,8 @@
     </summary>
     <pre class="bg-zinc-900/60 border border-zinc-800 p-4 rounded-xl text-xs text-zinc-400 mt-2 overflow-x-auto font-mono">{{ permissions }}</pre>
 </details>
+-->
+
 
 <!-- Grid de módulos -->
 <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -107,6 +110,7 @@
     </a>
     {% endif %}
 
+    <!-- 
     {% if permissions.sales > 0 %}
     <a href="#"
        class="group relative bg-zinc-900 border border-zinc-800 rounded-2xl p-5 hover:border-orange-500/40 hover:bg-zinc-900/60 transition-all duration-300 hover:-translate-y-0.5">
@@ -126,7 +130,7 @@
         </p>
     </a>
     {% endif %}
-
+    -->
     {% if permissions.inventory > 0 %}
     <a href="#"
        class="group relative bg-zinc-900 border border-zinc-800 rounded-2xl p-5 hover:border-violet-500/40 hover:bg-zinc-900/60 transition-all duration-300 hover:-translate-y-0.5">
@@ -167,6 +171,7 @@
     </a>
     {% endif %}
 
+    <!-- 
     {% if permissions.reporting > 0 %}
     <a href="#"
        class="group relative bg-zinc-900 border border-zinc-800 rounded-2xl p-5 hover:border-rose-500/40 hover:bg-zinc-900/60 transition-all duration-300 hover:-translate-y-0.5">
@@ -186,7 +191,7 @@
         </p>
     </a>
     {% endif %}
-
+    -->
     {% if permissions.workorders > 0 %}
     <a href="{% url 'workorders:work_order_list' %}"
        class="group relative bg-zinc-900 border border-zinc-800 rounded-2xl p-5 hover:border-fuchsia-500/40 hover:bg-zinc-900/60 transition-all duration-300 hover:-translate-y-0.5">

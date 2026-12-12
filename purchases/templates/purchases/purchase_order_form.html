@@ -2,186 +2,217 @@
 {% load static %}
 
 {% block title %}
-{% if is_detail %}
-    Purchase Order Detail #{{ purchase_order.id_purchase_order }}
-{% else %}
-    Create New Purchase Order
-{% endif %}
+{% if is_detail %}OC #{{ purchase_order.id_purchase_order }} · 2M2S Prisma{% else %}Nueva orden de compra · 2M2S Prisma{% endif %}
 {% endblock %}
 
 {% block content %}
 
-<h2 class="text-3xl font-bold text-gray-800 mb-6 border-b-2 border-gray-400 pb-2">Purchases</h2>
-
-<div class="max-w-5xl mx-auto bg-white p-8 rounded-lg shadow-md mt-10">
-    <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b-2 border-gray-400 pb-2">{% if is_detail %}
-        Purchase Order Detail #{{ purchase_order.id_purchase_order }}
-        <span class="text-xl font-normal ml-4 text-gray-600">
-            ({{ purchase_order.status }})
+<!-- Header -->
+<div class="mb-8">
+    <nav class="flex items-center gap-1.5 text-[11px] font-medium text-zinc-500 uppercase tracking-widest mb-2">
+        <a href="{% url 'purchases:purchase_order_list' %}" class="hover:text-sky-400 transition-colors">Órdenes de compra</a>
+        <span class="text-zinc-700">/</span>
+        <span class="text-zinc-400">{% if is_detail %}Detalle{% else %}Nueva{% endif %}</span>
+    </nav>
+    <div class="flex flex-wrap items-center gap-3">
+        <h1 class="text-3xl font-bold tracking-tight text-zinc-100">
+            {% if is_detail %}OC #{{ purchase_order.id_purchase_order }}{% else %}Nueva orden de compra{% endif %}
+        </h1>
+        {% if is_detail %}
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-full border
+            {% if purchase_order.status.symbol == 'COMP' %}bg-emerald-500/10 text-emerald-400 border-emerald-500/20
+            {% elif purchase_order.status.symbol == 'CANC' %}bg-rose-500/10 text-rose-400 border-rose-500/20
+            {% else %}bg-amber-500/10 text-amber-400 border-amber-500/20{% endif %}">
+            <span class="h-1.5 w-1.5 rounded-full
+                {% if purchase_order.status.symbol == 'COMP' %}bg-emerald-400
+                {% elif purchase_order.status.symbol == 'CANC' %}bg-rose-400
+                {% else %}bg-amber-400{% endif %}"></span>
+            {{ purchase_order.status }}
         </span>
-        {% else %}
-            Create New Purchase Order
         {% endif %}
-    </h2>
+    </div>
+    <p class="text-sm text-zinc-500 mt-1">
+        {% if is_detail %}Consulta los datos y líneas de la orden.{% else %}Completa los datos para registrar una nueva OC.{% endif %}
+    </p>
+</div>
 
+<!-- Card principal -->
+<div class="max-w-6xl mx-auto">
     <form method="post" class="space-y-6" onsubmit="return false;">
         {% csrf_token %}
 
-        <h3 class="text-xl font-semibold text-gray-700 mb-4">Supplier Selection</h3>
-        <div class="flex items-center space-x-4">
-            <label for="supplier_search" class="block text-sm font-medium text-gray-700 w-1/3">Supplier Search (ID)</label>
-            <div class="mt-1 w-2/3">
-                <input type="text" id="supplier_search" placeholder="Enter Supplier ID and press Enter" 
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 {% if is_detail %} bg-gray-100 cursor-not-allowed{% endif %}" 
-                    {% if is_detail %}readonly value="{{purchase_order.id_supplier.id_supplier}}"{% endif %}>
-            
+        <!-- SECCIÓN: Proveedor y entrega -->
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 md:p-8 space-y-4">
+            <legend class="text-[11px] font-semibold text-sky-400 uppercase tracking-widest pb-2 border-b border-zinc-800 w-full">
+                Proveedor y entrega
+            </legend>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="supplier_search" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                        Buscar proveedor (ID)
+                    </label>
+                    <input type="text" id="supplier_search"
+                           placeholder="Ingresa el ID y presiona Enter"
+                           class="w-full bg-zinc-950 text-sm text-zinc-100 rounded-lg border border-zinc-800 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 px-3 py-2.5 placeholder-zinc-600 transition
+                                  {% if is_detail %}bg-zinc-900 text-zinc-400 cursor-not-allowed{% endif %}"
+                           {% if is_detail %}readonly value="{{purchase_order.id_supplier.id_supplier}}"{% endif %}>
                 </div>
-            <div class="flex items-center space-x-4">
-                <label for="estimated_delivery_date" class="block text-sm font-medium text-gray-700 w-1/3">Estimated Delivery Date</label>
-                <div class="mt-1 w-2/3">
-                    <input type="date" name="estimated_delivery_date" id="estimated_delivery_date" required 
-                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 {% if is_detail %} bg-gray-100 cursor-not-allowed{% endif %}" 
-                        {% if is_detail %}readonly value="{{purchase_order.estimated_delivery_date|date:'Y-m-d'}}"{% endif %}>
+                <div>
+                    <label for="estimated_delivery_date" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                        Fecha estimada de entrega
+                    </label>
+                    <input type="date" name="estimated_delivery_date" id="estimated_delivery_date" required
+                           class="w-full bg-zinc-950 text-sm text-zinc-100 rounded-lg border border-zinc-800 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 px-3 py-2.5 transition
+                                  [color-scheme:dark]
+                                  {% if is_detail %}bg-zinc-900 text-zinc-400 cursor-not-allowed{% endif %}"
+                           {% if is_detail %}readonly value="{{purchase_order.estimated_delivery_date|date:'Y-m-d'}}"{% endif %}>
                 </div>
             </div>
+
+            <!-- Hidden inputs (JS los llena) -->
+            <input type="hidden" name="supplier_pk" id="supplier_id_input" {% if is_detail %}readonly value="{{purchase_order.id_supplier.pk}}"{% endif %}>
+            <input type="hidden" name="default_currency" id="default_currency_input" {% if is_detail %}readonly value="{{purchase_order.id_supplier.currency_supplier.symbol}}"{% endif %}>
         </div>
 
-        <input type="hidden" name="supplier_pk" id="supplier_id_input" {% if is_detail %}readonly value="{{purchase_order.id_supplier.pk}}"{% endif %}>
-        <input type="hidden" name="default_currency" id="default_currency_input" {% if is_detail %}readonly value="{{purchase_order.id_supplier.currency_supplier.symbol}}"{% endif %}>
+        <!-- SECCIÓN: Datos del proveedor (solo lectura) -->
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 md:p-8 space-y-4">
+            <legend class="text-[11px] font-semibold text-sky-400 uppercase tracking-widest pb-2 border-b border-zinc-800 w-full">
+                Datos del proveedor
+            </legend>
 
-    <hr class="my-6">
-
-    
-    <h3 class="text-xl font-semibold text-gray-700 mb-4">Supplier Master Data</h3>
-    <div class="space-y-4" id="supplier_data_fields">
-        {% with supplier=purchase_order.id_supplier %}
-        <div class="flex items-center space-x-4">
-            <label class="block text-sm font-medium text-gray-700 w-1/3">Name</label>
-            <div class="mt-1 w-2/3">
-                <input type="text" id="name_display" readonly class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 cursor-not-allowed"
-                {% if is_detail %} value="{{supplier.name}}"{% endif %}>
+            <div id="supplier_data_fields" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {% with supplier=purchase_order.id_supplier %}
+                <div>
+                    <label class="block text-xs font-medium text-zinc-300 mb-1.5">Razón social</label>
+                    <input type="text" id="name_display" readonly
+                           class="w-full bg-zinc-950/50 text-sm text-zinc-400 rounded-lg border border-zinc-800/50 px-3 py-2.5 cursor-not-allowed"
+                           {% if is_detail %}value="{{supplier.name}}"{% endif %}>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-300 mb-1.5">Dirección</label>
+                    <input type="text" id="address_display" readonly
+                           class="w-full bg-zinc-950/50 text-sm text-zinc-400 rounded-lg border border-zinc-800/50 px-3 py-2.5 cursor-not-allowed"
+                           {% if is_detail %}value="{{supplier.address}}"{% endif %}>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-300 mb-1.5">Ciudad / Comuna</label>
+                    <input type="text" id="city_display" readonly
+                           class="w-full bg-zinc-950/50 text-sm text-zinc-400 rounded-lg border border-zinc-800/50 px-3 py-2.5 cursor-not-allowed"
+                           {% if is_detail %}value="{{supplier.city}}"{% endif %}>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-300 mb-1.5">Región / Provincia</label>
+                    <input type="text" id="state_province_display" readonly
+                           class="w-full bg-zinc-950/50 text-sm text-zinc-400 rounded-lg border border-zinc-800/50 px-3 py-2.5 cursor-not-allowed"
+                           {% if is_detail %}value="{{supplier.state_province}}"{% endif %}>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-medium text-zinc-300 mb-1.5">País</label>
+                    <input type="text" id="country_display" readonly
+                           class="w-full bg-zinc-950/50 text-sm text-zinc-400 rounded-lg border border-zinc-800/50 px-3 py-2.5 cursor-not-allowed"
+                           {% if is_detail %}value="{{supplier.country}}"{% endif %}>
+                </div>
+                {% endwith %}
             </div>
         </div>
 
-        <div class="flex items-center space-x-4">
-            <label class="block text-sm font-medium text-gray-700 w-1/3">Address</label>
-            <div class="mt-1 w-2/3">
-                <input type="text" id="address_display" readonly class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 cursor-not-allowed"
-                {% if is_detail %} value="{{supplier.address}}"{% endif %}>
-            </div>
-        </div>
-        
-        <div class="flex items-center space-x-4">
-            <label class="block text-sm font-medium text-gray-700 w-1/3">City</label>
-            <div class="mt-1 w-2/3">
-                <input type="text" id="city_display" readonly class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 cursor-not-allowed"
-                {% if is_detail %} value="{{supplier.city}}"{% endif %}>
-            </div>
-        </div>
+        <!-- SECCIÓN: Ítems de la orden -->
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 md:p-8 space-y-4">
+            <legend class="text-[11px] font-semibold text-sky-400 uppercase tracking-widest pb-2 border-b border-zinc-800 w-full">
+                Ítems de la orden
+            </legend>
 
-        <div class="flex items-center space-x-4">
-            <label class="block text-sm font-medium text-gray-700 w-1/3">State/Province</label>
-            <div class="mt-1 w-2/3">
-                <input type="text" id="state_province_display" readonly class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 cursor-not-allowed"
-                 {% if is_detail %} value="{{supplier.state_province}}"{% endif %}>
-            </div>
-        </div>
-
-        <div class="flex items-center space-x-4">
-            <label class="block text-sm font-medium text-gray-700 w-1/3">Country</label>
-            <div class="mt-1 w-2/3">
-                <input type="text" id="country_display" readonly class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 cursor-not-allowed"
-                 {% if is_detail %} value="{{supplier.country}}"{% endif %}>
-            </div>
-        </div>
-        {% endwith %}
-    </div>
-
-    <hr class="my-6">
-
-    <h3 class="text-xl font-semibold text-gray-700 mb-4">Purchase Order Details</h3>
-
-    <hr class="my-6">
-    <h3 class="text-xl font-semibold text-gray-700 mb-4">Line Items</h3>
-
-    <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-gray-50">
-                <tr>
-                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">#</th>
-                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID Material</th>
-                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
-                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Qty</th>
-                    
-                    {% if is_detail %}
-                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Received Qty</th>
-                    {% endif %}
-                    
-                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Unit</th>
-                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
-                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Currency</th>
-                    <th class="px-3 py-2"></th>
-                </tr>
-            </thead>
-            <tbody id="line-items-container" class="bg-white divide-y divide-gray-200">
-                {% if is_detail %}
-                    {% for line in order_lines %}
-                    <tr id="row_{{ forloop.counter }}" class="hover:bg-gray-50">
-                        <td class="px-3 py-2 text-sm text-gray-500">{{line.position}}</td>
-                        <td class="px-3 py-2 text-sm text-gray-500">{{line.id_material.id_material}}</td>
-                        <td class="px-3 py-2 text-sm text-gray-500">{{line.id_material.description}}</td>
-                        <td class="px-3 py-2 text-sm text-gray-500">{{line.quantity}}</td>
-                        
+            <div class="overflow-x-auto">
+                <table class="min-w-full">
+                    <thead class="bg-zinc-950/40 border-b border-zinc-800">
+                        <tr>
+                            <th class="px-3 py-2.5 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">#</th>
+                            <th class="px-3 py-2.5 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">ID Material</th>
+                            <th class="px-3 py-2.5 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Descripción</th>
+                            <th class="px-3 py-2.5 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Cant.</th>
+                            {% if is_detail %}
+                            <th class="px-3 py-2.5 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Cant. recibida</th>
+                            {% endif %}
+                            <th class="px-3 py-2.5 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Unidad</th>
+                            <th class="px-3 py-2.5 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Precio</th>
+                            <th class="px-3 py-2.5 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Moneda</th>
+                            <th class="px-3 py-2.5"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="line-items-container" class="divide-y divide-zinc-800/70">
                         {% if is_detail %}
-                        <td class="px-3 py-2 text-sm text-gray-500 font-bold text-gray-700">{{line.received_quantity}}</td>
+                            {% for line in order_lines %}
+                            <tr id="row_{{ forloop.counter }}" class="hover:bg-zinc-800/30 transition-colors">
+                                <td class="px-3 py-2.5 text-sm text-zinc-400">{{line.position}}</td>
+                                <td class="px-3 py-2.5 text-sm font-mono text-zinc-400">{{line.id_material.id_material}}</td>
+                                <td class="px-3 py-2.5 text-sm text-zinc-200">{{line.id_material.description}}</td>
+                                <td class="px-3 py-2.5 text-sm text-zinc-400">{{line.quantity}}</td>
+                                {% if is_detail %}
+                                <td class="px-3 py-2.5 text-sm font-semibold text-zinc-200">{{line.received_quantity}}</td>
+                                {% endif %}
+                                <td class="px-3 py-2.5 text-sm text-zinc-400">{{line.unit_material.symbol}}</td>
+                                <td class="px-3 py-2.5 text-sm text-right font-mono text-zinc-300">{{line.price|floatformat:2}}</td>
+                                <td class="px-3 py-2.5 text-sm text-zinc-400">{{line.currency_supplier.symbol}}</td>
+                                <td class="px-3 py-2.5"></td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <!-- Modo creación: JS agrega las filas -->
                         {% endif %}
-                        
-                        <td class="px-3 py-2 text-sm text-gray-500">{{line.unit_material.symbol}}</td>
-                        <td class="px-3 py-2 text-sm text-gray-500">{{line.price|floatformat:2}}</td>
-                        <td class="px-3 py-2 text-sm text-gray-500">{{line.currency_supplier.symbol}}</td>
-                        <td class="px-3 py-2"></td>
-                    </tr>
-                    {% endfor %}
-                {% else %}
-                    <!-- En modo creación, el tbody inicia vacío. JS agregará las filas -->
+                    </tbody>
+                </table>
+            </div>
+
+            {% if not is_detail %}
+            <button type="button" id="add-item-btn"
+                    class="mt-2 inline-flex items-center gap-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 font-medium text-sm px-3.5 py-2 rounded-lg transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"/><path d="M12 5v14"/>
+                </svg>
+                Agregar ítem
+            </button>
+            {% endif %}
+        </div>
+
+        <!-- Footer acciones -->
+        <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-2">
+            {% if is_detail %}
+                {% if purchase_order.status.symbol != 'RECEIVED' and purchase_order.status.symbol != 'CLOSED' %}
+                <a href="{% url 'purchases:goods_receipt_create' po_pk=purchase_order.pk %}"
+                   class="w-full sm:w-auto text-center bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm px-5 py-2.5 rounded-lg transition-colors shadow-lg shadow-emerald-500/20">
+                    Recepción de mercadería
+                </a>
                 {% endif %}
-            </tbody>
-        </table>
-    </div>
-    
-    {% if not is_detail %}
-    <button type="button" id="add-item-btn" class="mt-4 bg-green-500 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-300 hover:bg-green-600">Add Item</button>
-    {% endif %}
-    
-    <hr class="my-6">
-    
-    <div class="flex justify-end space-x-4 pt-6">
-        {% if is_detail %}
-            {% if purchase_order.status.symbol != 'RECEIVED' and purchase_order.status.symbol != 'CLOSED' %}
-            <a href="{% url 'purchases:goods_receipt_create' po_pk=purchase_order.pk %}" class="bg-green-600 text-white font-semibold py-2 px-6 rounded-lg text-center transition-colors duration-300 hover:bg-green-700">
-                Goods Receipt
-            </a>
+                {% if purchase_order.status.symbol != 'INVOICED' and purchase_order.status.symbol != 'CLOSED' %}
+                <a href="{% url 'purchases:purchase_invoice_create' po_pk=purchase_order.pk %}"
+                   class="w-full sm:w-auto text-center bg-sky-600 hover:bg-sky-500 text-white font-semibold text-sm px-5 py-2.5 rounded-lg transition-colors shadow-lg shadow-sky-500/20">
+                    Crear factura
+                </a>
+                {% endif %}
+                <a href="{% url 'purchases:purchase_order_list' %}"
+                   class="w-full sm:w-auto text-center bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium text-sm px-5 py-2.5 rounded-lg transition-colors">
+                    Volver
+                </a>
+            {% else %}
+                <a href="{% url 'purchases:purchase_order_form' %}"
+                   class="w-full sm:w-auto text-center bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium text-sm px-5 py-2.5 rounded-lg transition-colors">
+                    Cancelar
+                </a>
+                <button type="submit"
+                        class="w-full sm:w-auto bg-sky-500 hover:bg-sky-400 text-zinc-950 font-semibold text-sm px-6 py-2.5 rounded-lg transition-colors shadow-lg shadow-sky-500/20">
+                    Crear orden de compra
+                </button>
             {% endif %}
-            {% if purchase_order.status.symbol != 'INVOICED' and purchase_order.status.symbol != 'CLOSED' %}
-            <a href="{% url 'purchases:purchase_invoice_create' po_pk=purchase_order.pk %}" class="bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg text-center transition-colors duration-300 hover:bg-blue-700">
-                Create Invoice
-            </a>
-            {% endif %}
-            <a href="{% url 'purchases:purchase_order_list' %}" class="bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded-lg transition-colors duration-300 hover:bg-gray-400">
-                Back
-            </a>
-        {% else %}
-        <a href="{% url 'purchases:purchase_order_form' %}" class="bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded-lg transition-colors duration-300 hover:bg-gray-400">Cancel</a>
-        <button type="submit" class="bg-[#233b6e] text-white font-semibold py-2 px-6 rounded-lg transition-colors duration-300 hover:bg-[#1a2c53]">Create Purchase Order</button>
-        {% endif %}    
-    </div> 
-</form>
+        </div>
+    </form>
 </div>
 
 {% endblock content %}
+
 {% block extra_js %}
 <script>
-
     const IS_DETAIL_STR = "{{ is_detail|lower }}";
 
     window.addEventListener('load', function() {
@@ -198,7 +229,7 @@
         if (is_detailBool){
             return;
         }
-        
+
         const fetchData = (url, name) => fetch(url, { method: 'GET', headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRFToken': csrf_token } })
             .then(r => { if (r.status === 404) throw new Error(`${name} no encontrado.`); if (!r.ok) throw new Error(`Error ${r.status}.`); return r.json(); });
 
@@ -206,8 +237,8 @@
 
         const fillSupplier = (data, id) => {
             D.getElementById('supplier_id_input').value = id || '';
-            SUPP_FIELDS.forEach(f => { const el = 
-                D.getElementById(`${f}_display`); if (el) el.value = data[f] || ''; 
+            SUPP_FIELDS.forEach(f => { const el =
+                D.getElementById(`${f}_display`); if (el) el.value = data[f] || '';
             });
             const curr = data.currency || '';
             currI.value = curr;
@@ -215,12 +246,12 @@
         };
 
         const loadSupplier = (id) => {
-            if (!id) { alert('Introduce Supplier ID.'); fillSupplier({}, ''); return; }
-            fetchData(`${URLs.supplier}${id}/`, 'Supplier')
+            if (!id) { alert('Introduce el ID del proveedor.'); fillSupplier({}, ''); return; }
+            fetchData(`${URLs.supplier}${id}/`, 'Proveedor')
                 .then(data => fillSupplier(data, id))
-                .catch(error => { alert(`Error: ${error.message}.`); fillSupplier({}, ''); });
+                .catch(error => { alert(`Error: ${error.message}`); fillSupplier({}, ''); });
         };
-    
+
         const loadMaterial = (id, rowId) => {
             if (!id) return;
             fetchData(`${URLs.material}${id}/`, 'Material')
@@ -230,22 +261,24 @@
                     D.getElementById(`currency_${rowId}`).value = currI.value || '';
                 })
                 .catch(error => {
-                    alert(`Error: ${error.message}.`);
+                    alert(`Error: ${error.message}`);
                     ['description', 'unit', 'currency'].forEach(f => D.getElementById(`${f}_${rowId}`).value = '');
                 });
         };
-    
+
+        // ⚠️ HTML generado por JS: solo se actualizaron las clases Tailwind a dark.
+        // IDs, names, data-row-id y la clase 'remove-item-btn' NO se tocaron.
         const createRowHTML = (c, curr) => `
-            <td class="px-3 py-2 text-sm text-gray-500">${c}</td>
-            <td class="px-3 py-2"><input type="text" id="material_id_${c}" name="material_id_${c}" required class="w-24 px-2 py-1 border border-gray-300 rounded-md text-sm focus:ring-blue-500 focus:border-blue-500"></td>
-            <td class="px-3 py-2"><input type="text" id="description_${c}" name="description_${c}" required class="w-48 px-2 py-1 border border-gray-300 rounded-md text-sm bg-gray-100 cursor-not-allowed"></td>
-            <td class="px-3 py-2"><input type="number" id="quantity_${c}" name="quantity_${c}" required class="w-24 px-2 py-1 border border-gray-300 rounded-md text-sm focus:ring-blue-500"></td>
-            <td class="px-3 py-2"><input type="text" id="unit_${c}" name="unit_${c}" required class="w-48 px-2 py-1 border border-gray-300 rounded-md text-sm bg-gray-100 cursor-not-allowed"></td>
-            <td class="px-3 py-2"><input type="number" step="0.01" id="price_${c}" name="price_${c}" required class="w-24 px-2 py-1 border border-gray-300 rounded-md text-sm focus:ring-blue-500"></td>
-            <td class="px-3 py-2"><input type="text" id="currency_${c}" name="currency_${c}" required class="w-48 px-2 py-1 border border-gray-300 rounded-md text-sm bg-gray-100 cursor-not-allowed"></td>
-            <td class="px-3 py-2"><button type="button" class="remove-item-btn text-red-600 hover:text-red-900" data-row-id="${c}">Remove</button></td>
+            <td class="px-3 py-2.5 text-sm text-zinc-400">${c}</td>
+            <td class="px-3 py-2.5"><input type="text" id="material_id_${c}" name="material_id_${c}" required class="w-24 bg-zinc-950 text-zinc-100 px-2 py-1 border border-zinc-800 rounded-md text-sm focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20"></td>
+            <td class="px-3 py-2.5"><input type="text" id="description_${c}" name="description_${c}" required class="w-48 bg-zinc-900 text-zinc-400 px-2 py-1 border border-zinc-800 rounded-md text-sm cursor-not-allowed"></td>
+            <td class="px-3 py-2.5"><input type="number" id="quantity_${c}" name="quantity_${c}" required class="w-24 bg-zinc-950 text-zinc-100 px-2 py-1 border border-zinc-800 rounded-md text-sm focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20"></td>
+            <td class="px-3 py-2.5"><input type="text" id="unit_${c}" name="unit_${c}" required class="w-32 bg-zinc-900 text-zinc-400 px-2 py-1 border border-zinc-800 rounded-md text-sm cursor-not-allowed"></td>
+            <td class="px-3 py-2.5"><input type="number" step="0.01" id="price_${c}" name="price_${c}" required class="w-24 bg-zinc-950 text-zinc-100 px-2 py-1 border border-zinc-800 rounded-md text-sm focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20"></td>
+            <td class="px-3 py-2.5"><input type="text" id="currency_${c}" name="currency_${c}" required class="w-20 bg-zinc-900 text-zinc-400 px-2 py-1 border border-zinc-800 rounded-md text-sm cursor-not-allowed"></td>
+            <td class="px-3 py-2.5"><button type="button" class="remove-item-btn text-rose-400 hover:text-rose-300 font-medium text-sm transition-colors" data-row-id="${c}">Quitar</button></td>
         `;
-    
+
         const addLine = () => {
             lineCount++;
             const newRow = D.createElement('tr');
@@ -261,18 +294,17 @@
 
         const serialize = () => {
             const { sId, dDate } = { sId: D.getElementById('supplier_id_input').value, dDate: dateI.value };
-            if (!sId || !dDate) { 
-                alert(`Faltan datos: Proveedor (${sId}) o Fecha (${dDate})`); 
-                return null; 
+            if (!sId || !dDate) {
+                alert(`Faltan datos: Proveedor (${sId}) o Fecha (${dDate})`);
+                return null;
             }
-            
+
             let isValid = true, activeLines = 0, lines = [];
 
             for (let i = 1; i <= lineCount; i++) {
                 const row = D.getElementById(`row_${i}`);
                 if (row) {
                     activeLines++;
-                    // value en lugar de querySelector para evitar fallos si el input no tiene name
                     const mId = D.getElementById(`material_id_${i}`).value;
                     const desc = D.getElementById(`description_${i}`).value;
                     const qty = parseFloat(D.getElementById(`quantity_${i}`).value);
@@ -280,7 +312,6 @@
                     const price = parseFloat(D.getElementById(`price_${i}`).value);
                     const curr = D.getElementById(`currency_${i}`).value;
 
-                    // Validación con mensaje específico
                     if (!mId) { alert(`Fila ${i}: Falta el ID del material`); isValid = false; break; }
                     if (!desc) { alert(`Fila ${i}: Falta la descripción (¿presionaste Enter en el ID del material?)`); isValid = false; break; }
                     if (isNaN(qty) || qty <= 0) { alert(`Fila ${i}: La cantidad debe ser mayor a 0`); isValid = false; break; }
@@ -298,68 +329,33 @@
             return { id_supplier: sId, estimated_delivery_date: dDate, lines: lines };
         };
 
-
-
-       /*  const serialize = () => {
-            const { sId, dDate } = { sId: D.getElementById('supplier_id_input').value, dDate: dateI.value };
-            if (!sId || !dDate) { alert('Pending Supplier or Delivery Date.'); return null; }
-            let isValid, activeLines, lines = [true, 0, []];
-
-            for (let i = 1; i <= lineCount; i++) {
-                const row = D.getElementById(`row_${i}`);
-                if (row) {
-                    activeLines++;
-                    const [mId, desc, qty, unit, price, curr] = [
-                        D.getElementById(`material_id_${i}`).value, D.getElementById(`description_${i}`).value,
-                        parseFloat(row.querySelector(`[name="quantity_${i}"]`).value), D.getElementById(`unit_${i}`).value,
-                        parseFloat(row.querySelector(`[name="price_${i}"]`).value), D.getElementById(`currency_${i}`).value,
-                    ];
-
-                    if (!mId || !desc || qty <= 0 || !unit || price <= 0 || !curr) {
-                        alert(`Line ${i}: Missing or wrong information.`); isValid = false; break;
-                    }
-
-                    lines.push({ position: activeLines, id_material: mId, quantity: qty, unit_material: unit, price: price, currency_supplier: curr });
-                }
-            }
-
-            if (!isValid) return null;
-            if (activeLines === 0) { alert("Should be 1 line at least."); return null; }
-
-            return {id_supplier: sId, estimated_delivery_date: dDate, lines: lines };
-        }; */
-    
         form.addEventListener('submit', async e => {
             e.preventDefault();
-            console.log("1. Botón presionado"); ////////////////////////////////////////////////////////////////////
             const payload = serialize();
-            console.log("2. Payload generado:", payload); // <-- Agrega esto
             const submitBtn = form.querySelector('button[type="submit"]');
 
             if (!payload) {
-                submitBtn.disabled = true; submitBtn.textContent = 'Creating...';
+                submitBtn.disabled = true; submitBtn.textContent = 'Creando…';
                 return;
-            }    
+            }
             try {
-                console.log("4. Enviando fetch a:", URLs.create); // <-- Agrega esto
                 const response = await fetch(URLs.create, {
                     method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf_token }, body: JSON.stringify(payload)
                 });
 
                 const data = await response.json();
                 if (response.ok && response.status === 201) {
-                    alert(`OC ${data.id_purchase_order} created successfully.`);
+                    alert(`OC ${data.id_purchase_order} creada correctamente.`);
                     window.location.href = data.redirect_url || '/purchases/'; } else {
                         throw new Error(data.error || `Error ${response.status}.`);
                     }
             } catch (error) {
-                alert(`Creation error: ${error.message}`);
+                alert(`Error al crear: ${error.message}`);
             } finally {
-                submitBtn.disabled = false; submitBtn.textContent = 'Create Purchase Order';
+                submitBtn.disabled = false; submitBtn.textContent = 'Crear orden de compra';
             }
         });
-    
-    
+
         if (addB) { addB.addEventListener('click', addLine); addLine(); }
         linesC.addEventListener('click', e => {
             if (e.target.classList.contains('remove-item-btn')) {
@@ -368,8 +364,6 @@
         });
         searchI.addEventListener('keydown', e => { if (e.key === 'Enter') {
             e.preventDefault(); loadSupplier(searchI.value.trim()); }});
-    
-    
     });
 </script>
 {% endblock extra_js %}

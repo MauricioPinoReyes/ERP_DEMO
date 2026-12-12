@@ -1,6 +1,7 @@
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from users.models import UserRole
+from django.shortcuts import render, redirect
 
 @login_required
 def dashboard_view(request):
@@ -34,3 +35,11 @@ def dashboard_view(request):
 
     return render(request, 'core/dashboard.html', context)
 
+
+
+
+
+def landing(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+    return render(request, 'core/landing.html')

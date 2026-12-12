@@ -1,61 +1,112 @@
 {% extends 'core/base.html' %}
 {% load static %}
-{% block title %}Register Labor - ERP DEMO{% endblock %}
+{% block title %}Registrar horas · OT {{ work_order.work_order_number }}{% endblock %}
 
 {% block content %}
-<div class="max-w-2xl mx-auto">
-    <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b-2 border-gray-400 pb-2">
-        Register Daily Labor
-    </h2>
-    
-    <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded">
-        <p class="text-blue-700">
-            <strong>Work Order:</strong> {{ work_order.work_order_number }}<br>
-            <strong>Customer:</strong> {{ work_order.customer.name }}<br>
-            <strong>Product:</strong> {{ work_order.product_description }}
-        </p>
-    </div>
-    
-    <form method="post" class="bg-white p-6 rounded-lg shadow-md">
-        {% csrf_token %}
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {% for field in form %}
+
+<!-- Header -->
+<div class="max-w-3xl mx-auto mb-8">
+    <nav class="flex items-center gap-1.5 text-[11px] font-medium text-zinc-500 uppercase tracking-widest mb-2">
+        <a href="{% url 'workorders:work_order_list' %}" class="hover:text-sky-400 transition-colors">Órdenes de trabajo</a>
+        <span class="text-zinc-700">/</span>
+        <a href="{% url 'workorders:work_order_detail' work_order.pk %}" class="hover:text-sky-400 transition-colors">OT {{ work_order.work_order_number }}</a>
+        <span class="text-zinc-700">/</span>
+        <span class="text-zinc-400">Horas</span>
+    </nav>
+    <h1 class="text-3xl font-bold tracking-tight text-zinc-100">Registrar horas trabajadas</h1>
+    <p class="text-sm text-zinc-500 mt-1">Cargá las horas regulares y extra del personal asignado a la OT.</p>
+</div>
+
+<div class="max-w-3xl mx-auto space-y-4">
+
+    <!-- Info de la OT -->
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">{{ field.label }}</label>
+                <p class="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">OT</p>
+                <p class="text-sm font-mono font-medium text-sky-400 mt-1">{{ work_order.work_order_number }}</p>
+            </div>
+            <div>
+                <p class="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Cliente</p>
+                <p class="text-sm text-zinc-200 mt-1">{{ work_order.customer.name }}</p>
+            </div>
+            <div>
+                <p class="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Producto</p>
+                <p class="text-sm text-zinc-200 mt-1">{{ work_order.product_description }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <form method="post" class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 md:p-8 space-y-6 [color-scheme:dark]">
+        {% csrf_token %}
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4
+                    [&_input:not([type=checkbox]):not([type=hidden])]:w-full
+                    [&_input:not([type=checkbox]):not([type=hidden])]:bg-zinc-950
+                    [&_input:not([type=checkbox]):not([type=hidden])]:text-sm
+                    [&_input:not([type=checkbox]):not([type=hidden])]:text-zinc-100
+                    [&_input:not([type=checkbox]):not([type=hidden])]:rounded-lg
+                    [&_input:not([type=checkbox]):not([type=hidden])]:border
+                    [&_input:not([type=checkbox]):not([type=hidden])]:border-zinc-800
+                    [&_input:not([type=checkbox]):not([type=hidden])]:px-3
+                    [&_input:not([type=checkbox]):not([type=hidden])]:py-2.5
+                    [&_input:not([type=checkbox]):not([type=hidden])]:placeholder-zinc-600
+                    [&_input:not([type=checkbox]):not([type=hidden])]:focus:outline-none
+                    [&_input:not([type=checkbox]):not([type=hidden])]:focus:border-sky-500/50
+                    [&_input:not([type=checkbox]):not([type=hidden])]:focus:ring-2
+                    [&_input:not([type=checkbox]):not([type=hidden])]:focus:ring-sky-500/20
+                    [&_textarea]:w-full
+                    [&_textarea]:bg-zinc-950
+                    [&_textarea]:text-sm
+                    [&_textarea]:text-zinc-100
+                    [&_textarea]:rounded-lg
+                    [&_textarea]:border
+                    [&_textarea]:border-zinc-800
+                    [&_textarea]:px-3
+                    [&_textarea]:py-2.5
+                    [&_textarea]:placeholder-zinc-600
+                    [&_textarea]:focus:outline-none
+                    [&_textarea]:focus:border-sky-500/50
+                    [&_textarea]:focus:ring-2
+                    [&_textarea]:focus:ring-sky-500/20
+                    [&_select]:w-full
+                    [&_select]:bg-zinc-950
+                    [&_select]:text-sm
+                    [&_select]:text-zinc-100
+                    [&_select]:rounded-lg
+                    [&_select]:border
+                    [&_select]:border-zinc-800
+                    [&_select]:px-3
+                    [&_select]:py-2.5
+                    [&_select]:focus:outline-none
+                    [&_select]:focus:border-sky-500/50
+                    [&_select]:focus:ring-2
+                    [&_select]:focus:ring-sky-500/20">
+            {% for field in form %}
+            <div class="{% if field.name == 'notes' or field.name == 'description' %}md:col-span-2{% endif %}">
+                <label class="block text-xs font-medium text-zinc-300 mb-1.5">{{ field.label }}</label>
                 {{ field }}
                 {% if field.errors %}
-                    <p class="text-red-500 text-xs mt-1">{{ field.errors.0 }}</p>
+                    <p class="text-rose-400 text-xs mt-1">{{ field.errors.0 }}</p>
                 {% endif %}
             </div>
             {% endfor %}
         </div>
-        
-        <div class="flex justify-end space-x-3 mt-6">
-            <a href="{% url 'workorders:work_order_detail' work_order.pk %}" 
-               class="bg-gray-300 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-400 transition">
-                Cancel
+
+        <!-- Footer acciones -->
+        <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-6 border-t border-zinc-800">
+            <a href="{% url 'workorders:work_order_detail' work_order.pk %}"
+               class="w-full sm:w-auto text-center bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium text-sm px-5 py-2.5 rounded-lg transition-colors">
+                Cancelar
             </a>
-            <button type="submit" 
-                    class="bg-[#233b6e] text-white px-6 py-2 rounded-lg hover:bg-[#1c305a] transition">
-                Register Hours
+            <button type="submit"
+                    class="w-full sm:w-auto bg-sky-500 hover:bg-sky-400 text-zinc-950 font-semibold text-sm px-6 py-2.5 rounded-lg transition-colors shadow-lg shadow-sky-500/20">
+                Registrar horas
             </button>
         </div>
     </form>
+
 </div>
 
-<style>
-    input[type="text"], input[type="number"], input[type="date"], select, textarea {
-        width: 100%;
-        padding: 0.5rem 0.75rem;
-        border: 1px solid #d1d5db;
-        border-radius: 0.5rem;
-    }
-    
-    input:focus, select:focus, textarea:focus {
-        outline: none;
-        border-color: #233b6e;
-        box-shadow: 0 0 0 3px rgba(35, 59, 110, 0.1);
-    }
-</style>
 {% endblock %}

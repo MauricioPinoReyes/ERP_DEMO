@@ -1,76 +1,141 @@
 {% extends 'core/base.html' %}
 {% load static %}
-{% block title %}{{ title }} - ERP DEMO{% endblock %}
+{% block title %}{{ title }} · 2M2S Prisma{% endblock %}
 
 {% block content %}
-<div class="max-w-4xl mx-auto">
-    <div class="flex justify-between items-center mb-6">
+
+<!-- Header -->
+<div class="max-w-5xl mx-auto mb-8">
+    <nav class="flex items-center gap-1.5 text-[11px] font-medium text-zinc-500 uppercase tracking-widest mb-2">
+        <a href="{% url 'workorders:work_order_list' %}" class="hover:text-sky-400 transition-colors">Órdenes de trabajo</a>
+        <span class="text-zinc-700">/</span>
+        <a href="{% url 'workorders:work_order_detail' work_order.pk %}" class="hover:text-sky-400 transition-colors">OT {{ work_order.work_order_number }}</a>
+        <span class="text-zinc-700">/</span>
+        <span class="text-zinc-400">Asignar personal</span>
+    </nav>
+
+    <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
         <div>
-            <h2 class="text-3xl font-bold text-gray-800">{{ title }}</h2>
-            <p class="text-gray-600 mt-1">{{ work_order.customer.name }} - {{ work_order.product_description }}</p>
-        </div>
-        <a href="{% url 'workorders:work_order_detail' work_order.pk %}" 
-           class="bg-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-400 transition">
-            ← Skip to Detail
-        </a>
-    </div>
-    
-    <!-- Alerta informativa -->
-    <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded">
-        <p class="text-blue-700">
-            <strong>📋 Paso 2 de 2:</strong> Asigna el personal a cada tarea. 
-            Puedes seleccionar múltiples trabajadores por tarea.
-        </p>
-    </div>
-    
-    <form method="post" class="bg-white p-6 rounded-lg shadow-md">
-        {% csrf_token %}
-        
-        <!-- La fecha de asignación se registra automáticamente al guardar -->
-        <div class="mb-6 bg-blue-50 border-l-4 border-blue-400 p-3 rounded">
-            <p class="text-sm text-blue-700">
-                ℹ️ The assignment date will be recorded automatically when you save.
+            <h1 class="text-3xl font-bold tracking-tight text-zinc-100">{{ title }}</h1>
+            <p class="text-sm text-zinc-400 mt-1">
+                {{ work_order.customer.name }} <span class="text-zinc-600 mx-1">·</span> {{ work_order.product_description }}
             </p>
         </div>
-        
+        <a href="{% url 'workorders:work_order_detail' work_order.pk %}"
+           class="inline-flex items-center gap-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-zinc-100 font-medium text-sm px-3.5 py-2.5 rounded-lg transition-colors shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m9 18 6-6-6-6"/>
+            </svg>
+            Saltar al detalle
+        </a>
+    </div>
+</div>
+
+<div class="max-w-5xl mx-auto space-y-4">
+
+    <!-- Alerta de paso -->
+    <div class="flex items-start gap-3 bg-sky-500/5 border border-sky-500/20 rounded-xl px-4 py-3.5">
+        <svg class="h-5 w-5 text-sky-400 flex-shrink-0 mt-0.5" xmlns="http://www.w3.org/2000/svg"
+             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 16v-4"/>
+            <path d="M12 8h.01"/>
+        </svg>
+        <div>
+            <p class="text-sm font-semibold text-sky-300">Paso 2 de 2</p>
+            <p class="text-xs text-sky-400/90 mt-0.5">
+                Asigna el personal a cada tarea. Puedes seleccionar múltiples trabajadores por tarea.
+            </p>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <form method="post" class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 md:p-8 space-y-4">
+        {% csrf_token %}
+
+        <!-- Nota: fecha automática -->
+        <div class="flex items-start gap-3 bg-zinc-950/40 border border-zinc-800 rounded-xl px-4 py-3">
+            <svg class="h-4 w-4 text-zinc-500 flex-shrink-0 mt-0.5" xmlns="http://www.w3.org/2000/svg"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 16v-4"/>
+                <path d="M12 8h.01"/>
+            </svg>
+            <p class="text-xs text-zinc-400">
+                La fecha de asignación se registra automáticamente al guardar.
+            </p>
+        </div>
+
         <!-- Tareas con checkboxes de trabajadores -->
-        {% for task in tasks %}
-        <div class="mb-6 p-4 border border-gray-200 rounded-lg">
-            <h4 class="text-lg font-semibold text-gray-800 mb-3">
-                <span class="text-[#233b6e]">{{ task.position }}.</span> {{ task.task_name }}
-                <span class="text-sm text-gray-500 ml-2">({{ task.estimated_hours }}h estimated)</span>
-            </h4>
-            {% if task.description %}
-            <p class="text-sm text-gray-600 mb-3">{{ task.description }}</p>
-            {% endif %}
-            
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-                {% for worker in workers %}
-                <label class="flex items-center space-x-2 p-2 bg-gray-50 rounded hover:bg-gray-100 cursor-pointer">
-                    <input type="checkbox" name="task_{{ task.pk }}_workers" value="{{ worker.pk }}"
-                           class="rounded border-gray-300 text-[#233b6e] focus:ring-[#233b6e]">
-                    <span class="text-sm text-gray-700">{{ worker.username }}</span>
-                </label>
-                {% endfor %}
+        <div class="space-y-3 pt-2">
+            {% for task in tasks %}
+            <div class="border border-zinc-800 rounded-xl p-5 bg-zinc-950/40">
+                <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                    <h4 class="text-sm font-semibold text-zinc-100">
+                        <span class="font-mono text-sky-400 mr-2">{{ task.position }}.</span>
+                        {{ task.task_name }}
+                    </h4>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-md bg-zinc-800 text-zinc-300 border border-zinc-700 shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                        {{ task.estimated_hours }}h estimadas
+                    </span>
+                </div>
+
+                {% if task.description %}
+                <p class="text-xs text-zinc-500 mb-4 leading-relaxed">{{ task.description }}</p>
+                {% endif %}
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                    {% for worker in workers %}
+                    <label class="flex items-center gap-2.5 p-2.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-700 rounded-lg cursor-pointer transition-colors group">
+                        <input type="checkbox"
+                               name="task_{{ task.pk }}_workers"
+                               value="{{ worker.pk }}"
+                               class="h-4 w-4 rounded border-zinc-700 bg-zinc-950 text-sky-500 focus:ring-2 focus:ring-sky-500/30 focus:ring-offset-0 accent-sky-500">
+                        <span class="text-sm text-zinc-300 group-hover:text-zinc-100 transition-colors">{{ worker.username }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
             </div>
+            {% empty %}
+            <div class="flex items-start gap-3 bg-amber-500/5 border border-amber-500/20 rounded-xl px-4 py-3.5">
+                <svg class="h-5 w-5 text-amber-400 flex-shrink-0 mt-0.5" xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                    <path d="M12 9v4"/>
+                    <path d="M12 17h.01"/>
+                </svg>
+                <div>
+                    <p class="text-sm font-semibold text-amber-300">No hay tareas definidas</p>
+                    <p class="text-xs text-amber-400/90 mt-0.5">
+                        Edita la orden de trabajo para agregar tareas primero.
+                    </p>
+                </div>
+            </div>
+            {% endfor %}
         </div>
-        {% empty %}
-        <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded">
-            <p class="text-yellow-700">No tasks defined. Please edit the work order to add tasks first.</p>
-        </div>
-        {% endfor %}
-        
-        <!-- Botones -->
-        <div class="flex justify-end space-x-3 mt-6">
-            <a href="{% url 'workorders:work_order_detail' work_order.pk %}" 
-               class="bg-gray-300 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-400 transition">
-                Skip
+
+        <!-- Footer acciones -->
+        <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-6 border-t border-zinc-800">
+            <a href="{% url 'workorders:work_order_detail' work_order.pk %}"
+               class="w-full sm:w-auto text-center bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium text-sm px-5 py-2.5 rounded-lg transition-colors">
+                Omitir
             </a>
-            <button type="submit" 
-                    class="bg-[#233b6e] text-white px-6 py-2 rounded-lg hover:bg-[#1c305a] transition">
-                ✅ Save Assignments
+            <button type="submit"
+                    class="w-full sm:w-auto bg-sky-500 hover:bg-sky-400 text-zinc-950 font-semibold text-sm px-6 py-2.5 rounded-lg transition-colors shadow-lg shadow-sky-500/20">
+                Guardar asignaciones
             </button>
         </div>
     </form>
+
 </div>
+
 {% endblock %}

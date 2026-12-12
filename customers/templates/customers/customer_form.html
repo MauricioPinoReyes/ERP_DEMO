@@ -2,236 +2,331 @@
 {% load static %}
 
 {% block title %}
-{% if customer %}Edit Customer{% else %}Create New Customer{% endif %}
+{% if customer %}Editar cliente{% else %}Nuevo cliente{% endif %}
 {% endblock %}
 
 {% block content %}
 
-<h2 class="text-3xl font-bold text-gray-800 mb-6 border-b-2 border-gray-400 pb-2" >Customers</h2>
+<!-- Header -->
+<div class="mb-8">
+    <nav class="flex items-center gap-1.5 text-[11px] font-medium text-zinc-500 uppercase tracking-widest mb-2">
+        <a href="{% url 'customers:customers_list' %}" class="hover:text-sky-400 transition-colors">Clientes</a>
+        <span class="text-zinc-700">/</span>
+        <span class="text-zinc-400">{% if customer %}Editar{% else %}Nuevo{% endif %}</span>
+    </nav>
+    <h1 class="text-3xl font-bold tracking-tight text-zinc-100">
+        {% if customer %}Editar cliente{% else %}Nuevo cliente{% endif %}
+    </h1>
+    <p class="text-sm text-zinc-500 mt-1">
+        {% if customer %}Actualiza los datos del cliente.{% else %}Completa el formulario para crear un nuevo cliente.{% endif %}
+    </p>
+</div>
 
-<div class="max-w-xl mx-auto bg-white p-8 rounded-lg shadow-md mt-10">
-    <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b-2 border-gray-400 pb-2" >{% if customer %}Edit Customer{% else %}Create New Customer{% endif %}</h2>
-    <form method="post" class="space-y-6">
-        {%  csrf_token %}
+<!-- Card del formulario -->
+<div class="max-w-4xl">
+    <form method="post"
+          class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 md:p-8 space-y-8">
+        {% csrf_token %}
+
         {% if form.non_field_errors %}
-        <div class="bg-red-100 border-1-4 border-red-500 text-red-700 p-4 mb-4 rounded" role="alert">
-            {{form.non_field_errors}}
+        <div class="flex items-start gap-3 bg-red-500/5 border border-red-500/20 rounded-xl px-4 py-3.5" role="alert">
+            <svg class="h-5 w-5 text-red-400 flex-shrink-0 mt-0.5" xmlns="http://www.w3.org/2000/svg"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" x2="12" y1="8" y2="12"/>
+                <line x1="12" x2="12.01" y1="16" y2="16"/>
+            </svg>
+            <div class="text-sm text-red-300">{{ form.non_field_errors }}</div>
         </div>
         {% endif %}
-        <div class="space-y-4">
-            <div class="flex items-center space-x-4">
-                <label for="{{ form.id_customer.id_for_label}}" class="block text-sm font-medium text-gray-700 w-1/3">ID Customer</label>
-                <div class="mt-1 w-2/3">
-                    <input type="text" name="{{ form.id_customer.html_name }}" id="{{form.id_customer.id_for_label}}" value="{{form.id_customer.value|default:''}}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus: outline-none focus:ring-2 focus:ring-[#233b6e]">
-                {% if form.id_customer.errors %}
-                <div class="bg-red-100 border-1-4 border-red-500 text-red-700 p-2 mt-1 rounded text-sm">
-                    {{ form.id_customer.errors }}   
+
+        <!-- SECCIÓN: Identificación -->
+        <fieldset class="space-y-4">
+            <legend class="text-[11px] font-semibold text-sky-400 uppercase tracking-widest mb-3 pb-2 border-b border-zinc-800 w-full">
+                Identificación
+            </legend>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="{{ form.id_customer.id_for_label }}" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                        ID Cliente
+                    </label>
+                    <input type="text" name="{{ form.id_customer.html_name }}" id="{{ form.id_customer.id_for_label }}"
+                           value="{{ form.id_customer.value|default:'' }}"
+                           class="w-full bg-zinc-950 text-sm text-zinc-100 rounded-lg border border-zinc-800 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 px-3 py-2.5 placeholder-zinc-600 transition
+                                  {% if form.id_customer.errors %}border-red-500/50{% endif %}">
+                    {% if form.id_customer.errors %}
+                    <p class="mt-1.5 text-xs text-red-400">{{ form.id_customer.errors }}</p>
+                    {% endif %}
                 </div>
-                {% endif %}
+                <div>
+                    <label for="{{ form.tax_id.id_for_label }}" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                        RUT
+                    </label>
+                    <input type="text" name="{{ form.tax_id.html_name }}" id="{{ form.tax_id.id_for_label }}"
+                        value="{{ form.tax_id.value|default:'' }}"
+                        placeholder="76.543.210-K"
+                        class="w-full bg-zinc-950 text-sm text-zinc-100 rounded-lg border border-zinc-800 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 px-3 py-2.5 placeholder-zinc-600 transition
+                                {% if form.tax_id.errors %}border-red-500/50{% endif %}">
+                    {% if form.tax_id.errors %}
+                    <p class="mt-1.5 text-xs text-red-400">{{ form.tax_id.errors }}</p>
+                    {% endif %}
+            </div>
+                <div class="md:col-span-2">
+                    <label for="{{ form.legal_name.id_for_label }}" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                        Razón social
+                    </label>
+                    <input type="text" name="{{ form.legal_name.html_name }}" id="{{ form.legal_name.id_for_label }}"
+                           value="{{ form.legal_name.value|default:'' }}"
+                           class="w-full bg-zinc-950 text-sm text-zinc-100 rounded-lg border border-zinc-800 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 px-3 py-2.5 placeholder-zinc-600 transition
+                                  {% if form.legal_name.errors %}border-red-500/50{% endif %}">
+                    {% if form.legal_name.errors %}
+                    <p class="mt-1.5 text-xs text-red-400">{{ form.legal_name.errors }}</p>
+                    {% endif %}
+                </div>
+                <div class="md:col-span-2">
+                    <label for="{{ form.name.id_for_label }}" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                        Nombre comercial
+                    </label>
+                    <input type="text" name="{{ form.name.html_name }}" id="{{ form.name.id_for_label }}"
+                           value="{{ form.name.value|default:'' }}"
+                           class="w-full bg-zinc-950 text-sm text-zinc-100 rounded-lg border border-zinc-800 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 px-3 py-2.5 placeholder-zinc-600 transition
+                                  {% if form.name.errors %}border-red-500/50{% endif %}">
+                    {% if form.name.errors %}
+                    <p class="mt-1.5 text-xs text-red-400">{{ form.name.errors }}</p>
+                    {% endif %}
                 </div>
             </div>
-            <div class="flex items-center space-x-4">
-                <label for="{{ form.legal_name.id_for_label}}" class="block text-sm font-medium text-gray-700 w-1/3">Legal Name</label>
-                <div class="mt-1 w-2/3">
-                    <input type="text" name="{{ form.legal_name.html_name }}" id="{{form.legal_name.id_for_label}}" value="{{form.legal_name.value|default:''}}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus: outline-none focus:ring-2 focus:ring-[#233b6e]">
-                {% if form.legal_name.errors %}
-                <div class="bg-red-100 border-1-4 border-red-500 text-red-700 p-2 mt-1 rounded text-sm">
-                    {{ form.legal_name.errors }}   
+        </fieldset>
+
+        <!-- SECCIÓN: Dirección -->
+        <fieldset class="space-y-4">
+            <legend class="text-[11px] font-semibold text-sky-400 uppercase tracking-widest mb-3 pb-2 border-b border-zinc-800 w-full">
+                Dirección
+            </legend>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="{{ form.country.id_for_label }}" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                        País
+                    </label>
+                    <input type="text" name="{{ form.country.html_name }}" id="{{ form.country.id_for_label }}"
+                           value="{{ form.country.value|default:'' }}"
+                           class="w-full bg-zinc-950 text-sm text-zinc-100 rounded-lg border border-zinc-800 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 px-3 py-2.5 placeholder-zinc-600 transition
+                                  {% if form.country.errors %}border-red-500/50{% endif %}">
+                    {% if form.country.errors %}
+                    <p class="mt-1.5 text-xs text-red-400">{{ form.country.errors }}</p>
+                    {% endif %}
                 </div>
-                {% endif %}
+                <div>
+                    <label for="{{ form.state_province.id_for_label }}" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                        Región / Provincia
+                    </label>
+                    <input type="text" name="{{ form.state_province.html_name }}" id="{{ form.state_province.id_for_label }}"
+                           value="{{ form.state_province.value|default:'' }}"
+                           class="w-full bg-zinc-950 text-sm text-zinc-100 rounded-lg border border-zinc-800 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 px-3 py-2.5 placeholder-zinc-600 transition
+                                  {% if form.state_province.errors %}border-red-500/50{% endif %}">
+                    {% if form.state_province.errors %}
+                    <p class="mt-1.5 text-xs text-red-400">{{ form.state_province.errors }}</p>
+                    {% endif %}
                 </div>
-            </div>
-            <div class="flex items-center space-x-4">
-                <label for="{{ form.name.id_for_label}}" class="block text-sm font-medium text-gray-700 w-1/3">Name</label>
-                <div class="mt-1 w-2/3">
-                    <input type="text" name="{{ form.name.html_name }}" id="{{form.name.id_for_label}}" value="{{form.name.value|default:''}}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus: outline-none focus:ring-2 focus:ring-[#233b6e]">
-                {% if form.name.errors %}
-                <div class="bg-red-100 border-1-4 border-red-500 text-red-700 p-2 mt-1 rounded text-sm">
-                    {{ form.name.errors }}   
+                <div>
+                    <label for="{{ form.city.id_for_label }}" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                        Ciudad
+                    </label>
+                    <input type="text" name="{{ form.city.html_name }}" id="{{ form.city.id_for_label }}"
+                           value="{{ form.city.value|default:'' }}"
+                           class="w-full bg-zinc-950 text-sm text-zinc-100 rounded-lg border border-zinc-800 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 px-3 py-2.5 placeholder-zinc-600 transition
+                                  {% if form.city.errors %}border-red-500/50{% endif %}">
+                    {% if form.city.errors %}
+                    <p class="mt-1.5 text-xs text-red-400">{{ form.city.errors }}</p>
+                    {% endif %}
                 </div>
-                {% endif %}
+                <div>
+                    <label for="{{ form.zip_code.id_for_label }}" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                        Código postal
+                    </label>
+                    <input type="text" name="{{ form.zip_code.html_name }}" id="{{ form.zip_code.id_for_label }}"
+                           value="{{ form.zip_code.value|default:'' }}"
+                           class="w-full bg-zinc-950 text-sm text-zinc-100 rounded-lg border border-zinc-800 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 px-3 py-2.5 placeholder-zinc-600 transition
+                                  {% if form.zip_code.errors %}border-red-500/50{% endif %}">
+                    {% if form.zip_code.errors %}
+                    <p class="mt-1.5 text-xs text-red-400">{{ form.zip_code.errors }}</p>
+                    {% endif %}
                 </div>
-            </div>
-            <div class="flex items-center space-x-4">
-                <label for="{{ form.tax_id.id_for_label}}" class="block text-sm font-medium text-gray-700 w-1/3">Tax ID</label>
-                <div class="mt-1 w-2/3">
-                    <input type="text" name="{{ form.tax_id.html_name }}" id="{{form.tax_id.id_for_label}}" value="{{form.tax_id.value|default:''}}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus: outline-none focus:ring-2 focus:ring-[#233b6e]">
-                {% if form.tax_id.errors %}
-                <div class="bg-red-100 border-1-4 border-red-500 text-red-700 p-2 mt-1 rounded text-sm">
-                    {{ form.tax_id.errors }}   
-                </div>
-                {% endif %}
-                </div>
-            </div>
-            <div class="flex items-center space-x-4">
-                <label for="{{ form.country.id_for_label}}" class="block text-sm font-medium text-gray-700 w-1/3">Country</label>
-                <div class="mt-1 w-2/3">
-                    <input type="text" name="{{ form.country.html_name }}" id="{{form.country.id_for_label}}" value="{{form.country.value|default:''}}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus: outline-none focus:ring-2 focus:ring-[#233b6e]">
-                {% if form.country.errors %}
-                <div class="bg-red-100 border-1-4 border-red-500 text-red-700 p-2 mt-1 rounded text-sm">
-                    {{ form.country.errors }}   
-                </div>
-                {% endif %}
-                </div>
-            </div>
-            <div class="flex items-center space-x-4">
-                <label for="{{ form.state_province.id_for_label}}" class="block text-sm font-medium text-gray-700 w-1/3">State/Province</label>
-                <div class="mt-1 w-2/3">
-                    <input type="text" name="{{ form.state_province.html_name }}" id="{{form.state_province.id_for_label}}" value="{{form.state_province.value|default:''}}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus: outline-none focus:ring-2 focus:ring-[#233b6e]">
-                {% if form.state_province.errors %}
-                <div class="bg-red-100 border-1-4 border-red-500 text-red-700 p-2 mt-1 rounded text-sm">
-                    {{ form.state_province.errors }}   
-                </div>
-                {% endif %}
-                </div>
-            </div>
-            <div class="flex items-center space-x-4">
-                <label for="{{ form.city.id_for_label}}" class="block text-sm font-medium text-gray-700 w-1/3">City</label>
-                <div class="mt-1 w-2/3">
-                    <input type="text" name="{{ form.city.html_name }}" id="{{form.city.id_for_label}}" value="{{form.city.value|default:''}}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus: outline-none focus:ring-2 focus:ring-[#233b6e]">
-                {% if form.city.errors %}
-                <div class="bg-red-100 border-1-4 border-red-500 text-red-700 p-2 mt-1 rounded text-sm">
-                    {{ form.city.errors }}   
-                </div>
-                {% endif %}
-                </div>
-            </div>
-            <div class="flex items-center space-x-4">
-                <label for="{{ form.address.id_for_label}}" class="block text-sm font-medium text-gray-700 w-1/3">Addres</label>
-                <div class="mt-1 w-2/3">
-                    <input type="text" name="{{ form.address.html_name }}" id="{{form.address.id_for_label}}" value="{{form.address.value|default:''}}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus: outline-none focus:ring-2 focus:ring-[#233b6e]">
-                {% if form.address.errors %}
-                <div class="bg-red-100 border-1-4 border-red-500 text-red-700 p-2 mt-1 rounded text-sm">
-                    {{ form.address.errors }}   
-                </div>
-                {% endif %}
+                <div class="md:col-span-2">
+                    <label for="{{ form.address.id_for_label }}" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                        Dirección
+                    </label>
+                    <input type="text" name="{{ form.address.html_name }}" id="{{ form.address.id_for_label }}"
+                           value="{{ form.address.value|default:'' }}"
+                           class="w-full bg-zinc-950 text-sm text-zinc-100 rounded-lg border border-zinc-800 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 px-3 py-2.5 placeholder-zinc-600 transition
+                                  {% if form.address.errors %}border-red-500/50{% endif %}">
+                    {% if form.address.errors %}
+                    <p class="mt-1.5 text-xs text-red-400">{{ form.address.errors }}</p>
+                    {% endif %}
                 </div>
             </div>
-            <div class="flex items-center space-x-4">
-                <label for="{{ form.zip_code.id_for_label}}" class="block text-sm font-medium text-gray-700 w-1/3">Zip Code</label>
-                <div class="mt-1 w-2/3">
-                    <input type="text" name="{{ form.zip_code.html_name }}" id="{{form.zip_code.id_for_label}}" value="{{form.zip_code.value|default:''}}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus: outline-none focus:ring-2 focus:ring-[#233b6e]">
-                {% if form.zip_code.errors %}
-                <div class="bg-red-100 border-1-4 border-red-500 text-red-700 p-2 mt-1 rounded text-sm">
-                    {{ form.zip_code.errors }}   
+        </fieldset>
+
+        <!-- SECCIÓN: Contacto -->
+        <fieldset class="space-y-4">
+            <legend class="text-[11px] font-semibold text-sky-400 uppercase tracking-widest mb-3 pb-2 border-b border-zinc-800 w-full">
+                Contacto
+            </legend>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="{{ form.contact_name.id_for_label }}" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                        Nombre del contacto
+                    </label>
+                    <input type="text" name="{{ form.contact_name.html_name }}" id="{{ form.contact_name.id_for_label }}"
+                           value="{{ form.contact_name.value|default:'' }}"
+                           class="w-full bg-zinc-950 text-sm text-zinc-100 rounded-lg border border-zinc-800 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 px-3 py-2.5 placeholder-zinc-600 transition
+                                  {% if form.contact_name.errors %}border-red-500/50{% endif %}">
+                    {% if form.contact_name.errors %}
+                    <p class="mt-1.5 text-xs text-red-400">{{ form.contact_name.errors }}</p>
+                    {% endif %}
                 </div>
-                {% endif %}
+                <div>
+                    <label for="{{ form.contact_role.id_for_label }}" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                        Rol del contacto
+                    </label>
+                    <input type="text" name="{{ form.contact_role.html_name }}" id="{{ form.contact_role.id_for_label }}"
+                           value="{{ form.contact_role.value|default:'' }}"
+                           class="w-full bg-zinc-950 text-sm text-zinc-100 rounded-lg border border-zinc-800 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 px-3 py-2.5 placeholder-zinc-600 transition
+                                  {% if form.contact_role.errors %}border-red-500/50{% endif %}">
+                    {% if form.contact_role.errors %}
+                    <p class="mt-1.5 text-xs text-red-400">{{ form.contact_role.errors }}</p>
+                    {% endif %}
                 </div>
-            </div>
-            <div class="flex items-center space-x-4">
-                <label for="{{ form.phone.id_for_label}}" class="block text-sm font-medium text-gray-700 w-1/3">Phone</label>
-                <div class="mt-1 w-2/3">
-                    <input type="text" name="{{ form.phone.html_name }}" id="{{form.phone.id_for_label}}" value="{{form.phone.value|default:''}}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus: outline-none focus:ring-2 focus:ring-[#233b6e]">
-                {% if form.phone.errors %}
-                <div class="bg-red-100 border-1-4 border-red-500 text-red-700 p-2 mt-1 rounded text-sm">
-                    {{ form.phone.errors }}   
+                <div>
+                    <label for="{{ form.phone.id_for_label }}" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                        Teléfono
+                    </label>
+                    <input type="text" name="{{ form.phone.html_name }}" id="{{ form.phone.id_for_label }}"
+                           value="{{ form.phone.value|default:'' }}"
+                           class="w-full bg-zinc-950 text-sm text-zinc-100 rounded-lg border border-zinc-800 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 px-3 py-2.5 placeholder-zinc-600 transition
+                                  {% if form.phone.errors %}border-red-500/50{% endif %}">
+                    {% if form.phone.errors %}
+                    <p class="mt-1.5 text-xs text-red-400">{{ form.phone.errors }}</p>
+                    {% endif %}
                 </div>
-                {% endif %}
-                </div>
-            </div>
-            <div class="flex items-center space-x-4">
-                <label for="{{ form.email.id_for_label}}" class="block text-sm font-medium text-gray-700 w-1/3">Email</label>
-                <div class="mt-1 w-2/3">
-                    <input type="text" name="{{ form.email.html_name }}" id="{{form.email.id_for_label}}" value="{{form.email.value|default:''}}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus: outline-none focus:ring-2 focus:ring-[#233b6e]">
-                {% if form.email.errors %}
-                <div class="bg-red-100 border-1-4 border-red-500 text-red-700 p-2 mt-1 rounded text-sm">
-                    {{ form.email.errors }}   
-                </div>
-                {% endif %}
-                </div>
-            </div>
-            <div class="flex items-center space-x-4">
-                <label for="{{ form.contact_name.id_for_label}}" class="block text-sm font-medium text-gray-700 w-1/3">Contact name</label>
-                <div class="mt-1 w-2/3">
-                    <input type="text" name="{{ form.contact_name.html_name }}" id="{{form.contact_name.id_for_label}}" value="{{form.contact_name.value|default:''}}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus: outline-none focus:ring-2 focus:ring-[#233b6e]">
-                {% if form.contact_name.errors %}
-                <div class="bg-red-100 border-1-4 border-red-500 text-red-700 p-2 mt-1 rounded text-sm">
-                    {{ form.contact_name.errors }}   
-                </div>
-                {% endif %}
-                </div>
-            </div>
-            <div class="flex items-center space-x-4">
-                <label for="{{ form.contact_role.id_for_label}}" class="block text-sm font-medium text-gray-700 w-1/3">Contact role</label>
-                <div class="mt-1 w-2/3">
-                    <input type="text" name="{{ form.contact_role.html_name }}" id="{{form.contact_role.id_for_label}}" value="{{form.contact_role.value|default:''}}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus: outline-none focus:ring-2 focus:ring-[#233b6e]">
-                {% if form.contact_role.errors %}
-                <div class="bg-red-100 border-1-4 border-red-500 text-red-700 p-2 mt-1 rounded text-sm">
-                    {{ form.contact_role.errors }}   
-                </div>
-                {% endif %}
-                </div>
-            </div>
-            <div class="flex items-center space-x-4">
-                <label for="{{ form.category.id_for_label}}" class="block text-sm font-medium text-gray-700 w-1/3">Category</label>
-                <div class="mt-1 w-2/3">
-                    <input type="text" name="{{ form.category.html_name }}" id="{{form.category.id_for_label}}" value="{{form.category.value|default:''}}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus: outline-none focus:ring-2 focus:ring-[#233b6e]">
-                {% if form.category.errors %}
-                <div class="bg-red-100 border-1-4 border-red-500 text-red-700 p-2 mt-1 rounded text-sm">
-                    {{ form.category.errors }}   
-                </div>
-                {% endif %}
+                <div>
+                    <label for="{{ form.email.id_for_label }}" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                        Email
+                    </label>
+                    <input type="text" name="{{ form.email.html_name }}" id="{{ form.email.id_for_label }}"
+                           value="{{ form.email.value|default:'' }}"
+                           class="w-full bg-zinc-950 text-sm text-zinc-100 rounded-lg border border-zinc-800 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 px-3 py-2.5 placeholder-zinc-600 transition
+                                  {% if form.email.errors %}border-red-500/50{% endif %}">
+                    {% if form.email.errors %}
+                    <p class="mt-1.5 text-xs text-red-400">{{ form.email.errors }}</p>
+                    {% endif %}
                 </div>
             </div>
-            <div class="flex items-center space-x-4">
-                <label for="{{ form.payment_terms.id_for_label}}" class="block text-sm font-medium text-gray-700 w-1/3">Payment terms</label>
-                <div class="mt-1 w-2/3">
-                    <input type="text" name="{{ form.payment_terms.html_name }}" id="{{form.payment_terms.id_for_label}}" value="{{form.payment_terms.value|default:''}}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus: outline-none focus:ring-2 focus:ring-[#233b6e]">
-                {% if form.payment_terms.errors %}
-                <div class="bg-red-100 border-1-4 border-red-500 text-red-700 p-2 mt-1 rounded text-sm">
-                    {{ form.payment_terms.errors }}   
+        </fieldset>
+
+        <!-- SECCIÓN: Facturación -->
+        <fieldset class="space-y-4">
+            <legend class="text-[11px] font-semibold text-sky-400 uppercase tracking-widest mb-3 pb-2 border-b border-zinc-800 w-full">
+                Facturación y comercial
+            </legend>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="{{ form.category.id_for_label }}" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                        Categoría
+                    </label>
+                    <input type="text" name="{{ form.category.html_name }}" id="{{ form.category.id_for_label }}"
+                           value="{{ form.category.value|default:'' }}"
+                           class="w-full bg-zinc-950 text-sm text-zinc-100 rounded-lg border border-zinc-800 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 px-3 py-2.5 placeholder-zinc-600 transition
+                                  {% if form.category.errors %}border-red-500/50{% endif %}">
+                    {% if form.category.errors %}
+                    <p class="mt-1.5 text-xs text-red-400">{{ form.category.errors }}</p>
+                    {% endif %}
                 </div>
-                {% endif %}
+                <div>
+                    <label for="{{ form.payment_terms.id_for_label }}" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                        Condiciones de pago
+                    </label>
+                    <input type="text" name="{{ form.payment_terms.html_name }}" id="{{ form.payment_terms.id_for_label }}"
+                           value="{{ form.payment_terms.value|default:'' }}"
+                           class="w-full bg-zinc-950 text-sm text-zinc-100 rounded-lg border border-zinc-800 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 px-3 py-2.5 placeholder-zinc-600 transition
+                                  {% if form.payment_terms.errors %}border-red-500/50{% endif %}">
+                    {% if form.payment_terms.errors %}
+                    <p class="mt-1.5 text-xs text-red-400">{{ form.payment_terms.errors }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label for="{{ form.currency.id_for_label }}" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                        Moneda
+                    </label>
+                    <input type="text" name="{{ form.currency.html_name }}" id="{{ form.currency.id_for_label }}"
+                           value="{{ form.currency.value|default:'' }}"
+                           class="w-full bg-zinc-950 text-sm text-zinc-100 rounded-lg border border-zinc-800 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 px-3 py-2.5 placeholder-zinc-600 transition
+                                  {% if form.currency.errors %}border-red-500/50{% endif %}">
+                    {% if form.currency.errors %}
+                    <p class="mt-1.5 text-xs text-red-400">{{ form.currency.errors }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label for="{{ form.payment_method.id_for_label }}" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                        Método de pago
+                    </label>
+                    <input type="text" name="{{ form.payment_method.html_name }}" id="{{ form.payment_method.id_for_label }}"
+                           value="{{ form.payment_method.value|default:'' }}"
+                           class="w-full bg-zinc-950 text-sm text-zinc-100 rounded-lg border border-zinc-800 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 px-3 py-2.5 placeholder-zinc-600 transition
+                                  {% if form.payment_method.errors %}border-red-500/50{% endif %}">
+                    {% if form.payment_method.errors %}
+                    <p class="mt-1.5 text-xs text-red-400">{{ form.payment_method.errors }}</p>
+                    {% endif %}
+                </div>
+                <div class="md:col-span-2">
+                    <label for="{{ form.bank_account.id_for_label }}" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                        Cuenta bancaria
+                    </label>
+                    <input type="text" name="{{ form.bank_account.html_name }}" id="{{ form.bank_account.id_for_label }}"
+                           value="{{ form.bank_account.value|default:'' }}"
+                           class="w-full bg-zinc-950 text-sm text-zinc-100 rounded-lg border border-zinc-800 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 px-3 py-2.5 placeholder-zinc-600 transition
+                                  {% if form.bank_account.errors %}border-red-500/50{% endif %}">
+                    {% if form.bank_account.errors %}
+                    <p class="mt-1.5 text-xs text-red-400">{{ form.bank_account.errors }}</p>
+                    {% endif %}
                 </div>
             </div>
-            <div class="flex items-center space-x-4">
-                <label for="{{ form.currency.id_for_label}}" class="block text-sm font-medium text-gray-700 w-1/3">Currency</label>
-                <div class="mt-1 w-2/3">
-                    <input type="text" name="{{ form.currency.html_name }}" id="{{form.currency.id_for_label}}" value="{{form.currency.value|default:''}}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus: outline-none focus:ring-2 focus:ring-[#233b6e]">
-                {% if form.currency.errors %}
-                <div class="bg-red-100 border-1-4 border-red-500 text-red-700 p-2 mt-1 rounded text-sm">
-                    {{ form.currency.errors }}   
-                </div>
-                {% endif %}
-                </div>
-            </div>
-            <div class="flex items-center space-x-4">
-                <label for="{{ form.payment_method.id_for_label}}" class="block text-sm font-medium text-gray-700 w-1/3">Payment method</label>
-                <div class="mt-1 w-2/3">
-                    <input type="text" name="{{ form.payment_method.html_name }}" id="{{form.payment_method.id_for_label}}" value="{{form.payment_method.value|default:''}}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus: outline-none focus:ring-2 focus:ring-[#233b6e]">
-                {% if form.payment_method.errors %}
-                <div class="bg-red-100 border-1-4 border-red-500 text-red-700 p-2 mt-1 rounded text-sm">
-                    {{ form.payment_method.errors }}   
-                </div>
-                {% endif %}
+        </fieldset>
+
+        <!-- SECCIÓN: Estado -->
+        <fieldset class="space-y-4">
+            <legend class="text-[11px] font-semibold text-sky-400 uppercase tracking-widest mb-3 pb-2 border-b border-zinc-800 w-full">
+                Estado
+            </legend>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="{{ form.status.id_for_label }}" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                        Estado del cliente
+                    </label>
+                    <select name="{{ form.status.html_name }}" id="{{ form.status.id_for_label }}"
+                            class="w-full bg-zinc-950 text-sm text-zinc-100 rounded-lg border border-zinc-800 focus:outline-none focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 px-3 py-2.5 transition">
+                        <option value="Active {% if form.status.value == 'Active' %}selected{% endif %}">Activo</option>
+                        <option value="Inactive {% if form.status.value == 'Inactive' %}selected{% endif %}">Inactivo</option>
+                    </select>
                 </div>
             </div>
-            <div class="flex items-center space-x-4">
-                <label for="{{ form.bank_account.id_for_label}}" class="block text-sm font-medium text-gray-700 w-1/3">Banck account</label>
-                <div class="mt-1 w-2/3">
-                    <input type="text" name="{{ form.bank_account.html_name }}" id="{{form.bank_account.id_for_label}}" value="{{form.bank_account.value|default:''}}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus: outline-none focus:ring-2 focus:ring-[#233b6e]">
-                {% if form.bank_account.errors %}
-                <div class="bg-red-100 border-1-4 border-red-500 text-red-700 p-2 mt-1 rounded text-sm">
-                    {{ form.bank_account.errors }}   
-                </div>
-                {% endif %}
-                </div>
-            </div>
-            <div class="flex items-center space-x-4">
-                    <label for="{{ form.status.id_for_label}}" class="block text-sm font-medium text-gray-700 w-1/3">Status</label>
-                    <div class="mt-1 w-2/3">
-                        <select name="{{ form.status.html_name }}" id="{{form.status.id_for_label}}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus: outline-none focus:ring-2 focus:ring-[#233b6e]">
-                            <option value="Active {% if form.status.value == 'Active' %}selected{% endif %}">Active</option>    
-                            <option value="Inactive {% if form.status.value == 'Inactive' %}selected{% endif %}">Inactive</option> 
-                            <input type="hidden" name="{{ form.created_by_id.html_name}}" value="{{user.username}}">
-                        </select>       
-                    </div>
-                </div>
-            </div>
-            <div class="flex justify-end space-x-4">
-                <a href="{% url 'customers:customers_list' %}" class="bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded-lg transition-colors duration-300 hover:bg-gray-400">Cancel</a>
-                <button type="submit" class="bg-[#233b6e] text-white font-semibold py-2 px-6 rounded-lg transition-colors duration-300 hover:bg-[#1a2c53]">{% if customer %}Edit{% else %}Create{% endif %}</button>
-            </div>
+        </fieldset>
+
+        <!-- Hidden: created_by (equivalente al original, ver nota) -->
+        <input type="hidden" name="{{ form.created_by_id.html_name }}" value="{{ user.username }}">
+
+        <!-- Footer de acciones -->
+        <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-6 border-t border-zinc-800">
+            <a href="{% url 'customers:customers_list' %}"
+               class="w-full sm:w-auto text-center bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium text-sm px-5 py-2.5 rounded-lg transition-colors">
+                Cancelar
+            </a>
+            <button type="submit"
+                    class="w-full sm:w-auto bg-sky-500 hover:bg-sky-400 text-zinc-950 font-semibold text-sm px-6 py-2.5 rounded-lg transition-colors shadow-lg shadow-sky-500/20">
+                {% if customer %}Guardar cambios{% else %}Crear cliente{% endif %}
+            </button>
+        </div>
     </form>
 </div>
 

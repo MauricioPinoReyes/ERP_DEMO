@@ -1,164 +1,224 @@
 {% extends 'core/base.html' %}
 {% load static %}
-{% block title %}Close OT {{ work_order.work_order_number }} - ERP DEMO{% endblock %}
+{% block title %}Cerrar OT {{ work_order.work_order_number }} · 2M2S Prisma{% endblock %}
 
 {% block content %}
-<div class="max-w-6xl mx-auto">
-    <div class="flex justify-between items-center mb-6">
+
+<!-- Header -->
+<div class="max-w-7xl mx-auto mb-8">
+    <nav class="flex items-center gap-1.5 text-[11px] font-medium text-zinc-500 uppercase tracking-widest mb-2">
+        <a href="{% url 'workorders:work_order_list' %}" class="hover:text-sky-400 transition-colors">Órdenes de trabajo</a>
+        <span class="text-zinc-700">/</span>
+        <a href="{% url 'workorders:work_order_detail' work_order.pk %}" class="hover:text-sky-400 transition-colors">OT {{ work_order.work_order_number }}</a>
+        <span class="text-zinc-700">/</span>
+        <span class="text-zinc-400">Cerrar</span>
+    </nav>
+
+    <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
         <div>
-            <h2 class="text-3xl font-bold text-gray-800">Close Work Order: {{ work_order.work_order_number }}</h2>
-            <p class="text-gray-600 mt-1">{{ work_order.customer.name }} - {{ work_order.product_description }}</p>
+            <h1 class="text-3xl font-bold tracking-tight text-zinc-100">
+                Cerrar OT <span class="font-mono text-sky-400">{{ work_order.work_order_number }}</span>
+            </h1>
+            <p class="text-sm text-zinc-400 mt-1">
+                {{ work_order.customer.name }} <span class="text-zinc-600 mx-1">·</span> {{ work_order.product_description }}
+            </p>
         </div>
-        <a href="{% url 'workorders:work_order_detail' work_order.pk %}" 
-           class="bg-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-400 transition">
-            ← Back
+        <a href="{% url 'workorders:work_order_detail' work_order.pk %}"
+           class="inline-flex items-center gap-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-zinc-100 font-medium text-sm px-3.5 py-2.5 rounded-lg transition-colors shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6"/>
+            </svg>
+            Volver
         </a>
     </div>
-    
+</div>
+
+<div class="max-w-7xl mx-auto space-y-6">
+
     <!-- Alerta de desviación -->
     {% if has_alert %}
-    <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded" role="alert">
-        <p class="font-bold">⚠️ Cost Deviation Alert</p>
-        <p>The real cost deviates {{ deviation|floatformat:2 }}% from the estimated cost ({{ work_order.estimated_cost }}).</p>
+    <div class="flex items-start gap-3 bg-rose-500/5 border border-rose-500/20 rounded-xl px-4 py-3.5" role="alert">
+        <svg class="h-5 w-5 text-rose-400 flex-shrink-0 mt-0.5" xmlns="http://www.w3.org/2000/svg"
+             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+            <path d="M12 9v4"/>
+            <path d="M12 17h.01"/>
+        </svg>
+        <div>
+            <p class="text-sm font-semibold text-rose-300">Desviación de costo</p>
+            <p class="text-xs text-rose-400/90 mt-0.5">
+                El costo real se desvía <span class="font-semibold">{{ deviation|floatformat:2 }}%</span>
+                del costo estimado (${{ work_order.estimated_cost }}).
+            </p>
+        </div>
     </div>
     {% endif %}
-    
-    <!-- Resumen de cierre -->
-    <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-6 rounded">
-        <p class="text-yellow-800">
-            <strong>📋 HU06 - Cierre de OT:</strong> Este resumen muestra los materiales consumidos (con merma real) 
-            y las horas trabajadas por operario que serán conservados al cerrar la orden.
-        </p>
+
+    <!-- Nota informativa -->
+    <div class="flex items-start gap-3 bg-sky-500/5 border border-sky-500/20 rounded-xl px-4 py-3.5">
+        <svg class="h-5 w-5 text-sky-400 flex-shrink-0 mt-0.5" xmlns="http://www.w3.org/2000/svg"
+             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 16v-4"/>
+            <path d="M12 8h.01"/>
+        </svg>
+        <div>
+            <p class="text-sm font-semibold text-sky-300">Cierre de OT</p>
+            <p class="text-xs text-sky-400/90 mt-0.5">
+                Este resumen muestra los materiales consumidos (con merma real) y las horas trabajadas por operario que serán conservados al cerrar la orden.
+            </p>
+        </div>
     </div>
-    
-    <!-- Resumen de Costos -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        <div class="bg-white p-4 rounded-lg shadow">
-            <p class="text-sm text-gray-500">Material Cost</p>
-            <p class="text-2xl font-semibold text-blue-600">${{ total_material_cost|floatformat:2 }}</p>
+
+    <!-- Resumen de costos -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5">
+            <p class="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Costo de materiales</p>
+            <p class="text-2xl font-semibold text-sky-400 mt-2 font-mono">${{ total_material_cost|floatformat:2 }}</p>
         </div>
-        <div class="bg-white p-4 rounded-lg shadow">
-            <p class="text-sm text-gray-500">Labor Cost</p>
-            <p class="text-2xl font-semibold text-green-600">${{ total_labor_cost|floatformat:2 }}</p>
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5">
+            <p class="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Costo de mano de obra</p>
+            <p class="text-2xl font-semibold text-emerald-400 mt-2 font-mono">${{ total_labor_cost|floatformat:2 }}</p>
         </div>
-        <div class="bg-white p-4 rounded-lg shadow border-2 border-[#233b6e]">
-            <p class="text-sm text-gray-500">Real Cost (Total)</p>
-            <p class="text-2xl font-semibold text-[#233b6e]">${{ real_cost|floatformat:2 }}</p>
+        <div class="bg-zinc-900 border-2 border-sky-500/40 rounded-2xl p-5 shadow-lg shadow-sky-500/10">
+            <p class="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Costo real (total)</p>
+            <p class="text-2xl font-semibold text-zinc-100 mt-2 font-mono">${{ real_cost|floatformat:2 }}</p>
             {% if work_order.estimated_cost > 0 %}
-            <p class="text-xs text-gray-500 mt-1">
-                vs Estimated: ${{ work_order.estimated_cost }} 
-                ({{ deviation|floatformat:2 }}% deviation)
+            <p class="text-xs text-zinc-500 mt-1">
+                vs. estimado: ${{ work_order.estimated_cost }}
+                <span class="{% if has_alert %}text-rose-400{% else %}text-emerald-400{% endif %} font-medium">
+                    ({{ deviation|floatformat:2 }}% de desviación)
+                </span>
             </p>
             {% endif %}
         </div>
     </div>
-    
-    <!-- Consumos con Merma -->
-    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
-        <h3 class="text-xl font-semibold text-gray-800 mb-4 border-b pb-2">
-            📦 Materials Consumed (with Waste)
-        </h3>
+
+    <!-- Consumos con merma -->
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden">
+        <div class="px-6 py-4 border-b border-zinc-800">
+            <h3 class="text-sm font-semibold text-zinc-100">Materiales consumidos (con merma)</h3>
+        </div>
         {% if consumptions %}
-        <table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-gray-50">
-                <tr>
-                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Material</th>
-                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Consumed</th>
-                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Waste</th>
-                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Total Used</th>
-                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Unit Cost</th>
-                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Total</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200">
-                {% for cons in consumptions %}
-                <tr>
-                    <td class="px-4 py-2">{{ cons.consumption_date }}</td>
-                    <td class="px-4 py-2">{{ cons.material.name }}</td>
-                    <td class="px-4 py-2">{{ cons.quantity_consumed }}</td>
-                    <td class="px-4 py-2 text-orange-600 font-semibold">{{ cons.waste_quantity }}</td>
-                    <td class="px-4 py-2 font-semibold">{{ cons.quantity_consumed|add:cons.waste_quantity }}</td>
-                    <td class="px-4 py-2">${{ cons.unit_cost }}</td>
-                    <td class="px-4 py-2 font-semibold">${{ cons.total_cost }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-            <tfoot class="bg-gray-50">
-                <tr>
-                    <td colspan="6" class="px-4 py-2 text-right font-semibold">Total Material Cost:</td>
-                    <td class="px-4 py-2 font-bold text-blue-600">${{ total_material_cost|floatformat:2 }}</td>
-                </tr>
-                <tr>
-                    <td colspan="6" class="px-4 py-2 text-right font-semibold text-orange-600">Total Waste Cost:</td>
-                    <td class="px-4 py-2 font-bold text-orange-600">${{ total_waste_cost|floatformat:2 }}</td>
-                </tr>
-            </tfoot>
-        </table>
+        <div class="overflow-x-auto">
+            <table class="min-w-full">
+                <thead class="bg-zinc-950/40 border-b border-zinc-800">
+                    <tr>
+                        <th class="px-4 py-2.5 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Fecha</th>
+                        <th class="px-4 py-2.5 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Material</th>
+                        <th class="px-4 py-2.5 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Consumido</th>
+                        <th class="px-4 py-2.5 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Merma</th>
+                        <th class="px-4 py-2.5 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Total usado</th>
+                        <th class="px-4 py-2.5 text-right text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Costo unit.</th>
+                        <th class="px-4 py-2.5 text-right text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Total</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-zinc-800/70">
+                    {% for cons in consumptions %}
+                    <tr class="hover:bg-zinc-800/30 transition-colors">
+                        <td class="px-4 py-3 text-sm text-zinc-400">{{ cons.consumption_date }}</td>
+                        <td class="px-4 py-3 text-sm text-zinc-200">{{ cons.material.name }}</td>
+                        <td class="px-4 py-3 text-sm text-zinc-400 font-mono">{{ cons.quantity_consumed }}</td>
+                        <td class="px-4 py-3 text-sm text-amber-400 font-semibold font-mono">{{ cons.waste_quantity }}</td>
+                        <td class="px-4 py-3 text-sm text-zinc-200 font-semibold font-mono">{{ cons.quantity_consumed|add:cons.waste_quantity }}</td>
+                        <td class="px-4 py-3 text-sm text-right font-mono text-zinc-400">${{ cons.unit_cost }}</td>
+                        <td class="px-4 py-3 text-sm text-right font-mono font-semibold text-zinc-200">${{ cons.total_cost }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot class="bg-zinc-950/40 border-t border-zinc-800">
+                    <tr>
+                        <td colspan="6" class="px-4 py-3 text-right text-sm font-semibold text-zinc-300">Total costo de materiales:</td>
+                        <td class="px-4 py-3 text-right text-sm font-bold text-sky-400 font-mono">${{ total_material_cost|floatformat:2 }}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="6" class="px-4 py-3 text-right text-sm font-semibold text-amber-400">Total costo de merma:</td>
+                        <td class="px-4 py-3 text-right text-sm font-bold text-amber-400 font-mono">${{ total_waste_cost|floatformat:2 }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
         {% else %}
-        <p class="text-gray-500 text-center py-4">No consumption registered</p>
+        <div class="px-6 py-12 text-center">
+            <p class="text-sm text-zinc-500">No hay consumos registrados.</p>
+        </div>
         {% endif %}
     </div>
-    
-    <!-- Horas por Operario -->
-    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
-        <h3 class="text-xl font-semibold text-gray-800 mb-4 border-b pb-2">
-            👷 Hours Worked by Operator
-        </h3>
+
+    <!-- Horas por operario -->
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden">
+        <div class="px-6 py-4 border-b border-zinc-800">
+            <h3 class="text-sm font-semibold text-zinc-100">Horas trabajadas por operario</h3>
+        </div>
         {% if labor_by_worker %}
-        <table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-gray-50">
-                <tr>
-                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Worker</th>
-                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Regular Hours</th>
-                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Overtime Hours</th>
-                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Total Hours</th>
-                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Total Cost</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200">
-                {% for worker_name, data in labor_by_worker.items %}
-                <tr>
-                    <td class="px-4 py-2 font-medium">{{ worker_name }}</td>
-                    <td class="px-4 py-2">{{ data.regular_hours }}</td>
-                    <td class="px-4 py-2 text-orange-600">{{ data.overtime_hours }}</td>
-                    <td class="px-4 py-2 font-semibold">{{ data.regular_hours|add:data.overtime_hours }}</td>
-                    <td class="px-4 py-2 font-semibold">${{ data.total_cost|floatformat:2 }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-            <tfoot class="bg-gray-50">
-                <tr>
-                    <td colspan="4" class="px-4 py-2 text-right font-semibold">Total Labor Cost:</td>
-                    <td class="px-4 py-2 font-bold text-green-600">${{ total_labor_cost|floatformat:2 }}</td>
-                </tr>
-            </tfoot>
-        </table>
+        <div class="overflow-x-auto">
+            <table class="min-w-full">
+                <thead class="bg-zinc-950/40 border-b border-zinc-800">
+                    <tr>
+                        <th class="px-4 py-2.5 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Trabajador</th>
+                        <th class="px-4 py-2.5 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Horas regulares</th>
+                        <th class="px-4 py-2.5 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Horas extra</th>
+                        <th class="px-4 py-2.5 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Total horas</th>
+                        <th class="px-4 py-2.5 text-right text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Costo total</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-zinc-800/70">
+                    {% for worker_name, data in labor_by_worker.items %}
+                    <tr class="hover:bg-zinc-800/30 transition-colors">
+                        <td class="px-4 py-3 text-sm font-medium text-zinc-100">{{ worker_name }}</td>
+                        <td class="px-4 py-3 text-sm text-zinc-400 font-mono">{{ data.regular_hours }}</td>
+                        <td class="px-4 py-3 text-sm text-amber-400 font-mono">{{ data.overtime_hours }}</td>
+                        <td class="px-4 py-3 text-sm font-semibold text-zinc-200 font-mono">{{ data.regular_hours|add:data.overtime_hours }}</td>
+                        <td class="px-4 py-3 text-sm text-right font-mono font-semibold text-zinc-200">${{ data.total_cost|floatformat:2 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot class="bg-zinc-950/40 border-t border-zinc-800">
+                    <tr>
+                        <td colspan="4" class="px-4 py-3 text-right text-sm font-semibold text-zinc-300">Total costo de mano de obra:</td>
+                        <td class="px-4 py-3 text-right text-sm font-bold text-emerald-400 font-mono">${{ total_labor_cost|floatformat:2 }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
         {% else %}
-        <p class="text-gray-500 text-center py-4">No labor registered</p>
+        <div class="px-6 py-12 text-center">
+            <p class="text-sm text-zinc-500">No hay horas registradas.</p>
+        </div>
         {% endif %}
     </div>
-    
-    <!-- Confirmación -->
-    <div class="bg-white rounded-lg shadow-md p-6">
-        <h3 class="text-xl font-semibold text-gray-800 mb-4">Confirm Closure</h3>
-        <p class="text-gray-600 mb-6">
-            By closing this work order, the real cost will be saved as <strong>${{ real_cost|floatformat:2 }}</strong> 
-            and the status will change to <strong>COMPLETED</strong>. All consumption and labor records will be preserved.
+
+    <!-- Confirmación de cierre -->
+    <div class="bg-zinc-900 border-2 border-sky-500/40 rounded-2xl p-6 md:p-8 shadow-xl shadow-sky-500/10">
+        <h3 class="text-base font-semibold text-zinc-100 mb-3">Confirmar cierre</h3>
+        <p class="text-sm text-zinc-400 leading-relaxed mb-6">
+            Al cerrar esta orden de trabajo, el costo real se guardará como
+            <strong class="text-zinc-100 font-mono">${{ real_cost|floatformat:2 }}</strong>
+            y el estado cambiará a <strong class="text-emerald-400">COMPLETADA</strong>.
+            Todos los registros de consumo y mano de obra serán preservados.
         </p>
-        
-        <form method="post" class="flex justify-end space-x-3">
+
+        <form method="post" class="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-4 border-t border-zinc-800">
             {% csrf_token %}
-            <a href="{% url 'workorders:work_order_detail' work_order.pk %}" 
-               class="bg-gray-300 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-400 transition">
-                Cancel
+            <a href="{% url 'workorders:work_order_detail' work_order.pk %}"
+               class="w-full sm:w-auto text-center bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium text-sm px-5 py-2.5 rounded-lg transition-colors">
+                Cancelar
             </a>
-            <button type="submit" 
-                    class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition font-semibold"
-                    onclick="return confirm('Are you sure you want to close this work order? This action cannot be undone.')">
-                ✅ Confirm & Close OT
+            <button type="submit"
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-sm px-6 py-2.5 rounded-lg transition-colors shadow-lg shadow-emerald-500/20"
+                    onclick="return confirm('¿Seguro que quieres cerrar esta orden de trabajo? Esta acción no se puede deshacer.')">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                Confirmar y cerrar OT
             </button>
         </form>
     </div>
+
 </div>
+
 {% endblock %}

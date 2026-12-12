@@ -5,18 +5,18 @@ from .models import User
 class LoginForm(AuthenticationForm):
 
     username = forms.CharField(
-        label = 'Username',
+        label = 'Usuario',
         widget = forms.TextInput(attrs={
             'class': 'form-cotrol',
-            'placeholder':'Enter your username'
+            'placeholder':'Ingrese usuario'
         })
     )
 
     password = forms.CharField(
-        label ='Password',
+        label ='Clave',
         widget = forms.PasswordInput(attrs={
             'class': 'form-cotrol',
-            'placeholder':'Enter your password'
+            'placeholder':'Ingrese clave'
         })
     )
 

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="es" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2M2S Prisma · Imprenta y Soluciones Gráficas</title>
+    <meta name="description" content="Afiches corporativos, libros, catálogos e instalación de cartelería para empresas en Chile. Del diseño a la instalación final.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #09090b; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+        html { scroll-behavior: smooth; }
+    </style>
+</head>
+
+<body class="bg-zinc-950 font-sans text-zinc-100 antialiased">
+
+    <!-- NAVBAR -->
+    <nav class="sticky top-0 z-40 bg-zinc-950/80 backdrop-blur-xl border-b border-zinc-800/80">
+        <div class="mx-auto max-w-7xl px-4 lg:px-6 py-3 flex items-center justify-between gap-4">
+            <a href="/" class="flex items-center gap-3 shrink-0">
+                <div class="relative h-10 w-10 rounded-xl bg-gradient-to-br from-sky-400 to-cyan-500 flex items-center justify-center shadow-lg shadow-sky-500/20 ring-1 ring-white/10">
+                    <span class="text-[13px] font-bold text-zinc-950 tracking-tight leading-none">2M</span>
+                    <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-cyan-300 shadow-[0_0_8px_rgba(34,211,238,0.8)] ring-2 ring-zinc-950"></span>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-sm font-semibold tracking-tight text-zinc-100">
+                        2M2S <span class="text-sky-400">Prisma</span>
+                    </span>
+                    <span class="text-[11px] text-zinc-500 font-medium tracking-wide">Imprenta</span>
+                </div>
+            </a>
+
+            <a href="{% url 'login' %}"
+               class="inline-flex items-center gap-2 bg-sky-500 hover:bg-sky-400 text-zinc-950 font-semibold text-sm px-4 py-2 rounded-lg transition-colors shadow-lg shadow-sky-500/20">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+                    <polyline points="10 17 15 12 10 7"/>
+                    <line x1="15" x2="3" y1="12" y2="12"/>
+                </svg>
+                Iniciar sesión
+            </a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="relative overflow-hidden">
+        <div class="pointer-events-none absolute inset-0 -z-0">
+            <div class="absolute top-0 left-1/4 w-[600px] h-[600px] bg-sky-500/10 rounded-full blur-[140px]"></div>
+            <div class="absolute top-32 right-1/4 w-[400px] h-[400px] bg-cyan-500/5 rounded-full blur-[120px]"></div>
+        </div>
+
+        <div class="relative mx-auto max-w-7xl px-4 lg:px-6 pt-20 pb-24 lg:pt-28 lg:pb-32">
+            <div class="max-w-3xl">
+                <p class="inline-flex items-center gap-2 text-[11px] font-semibold text-sky-400 uppercase tracking-widest mb-6 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/20">
+                    <span class="h-1.5 w-1.5 rounded-full bg-sky-400"></span>
+                    Imprenta y soluciones gráficas · Chile
+                </p>
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-zinc-50 leading-[1.05] mb-6">
+                    Impresión profesional<br>
+                    <span class="text-zinc-400">que se ve.</span>
+                </h1>
+                <p class="text-lg text-zinc-400 max-w-2xl leading-relaxed mb-10">
+                    De la idea al cartel instalado. Afiches corporativos, libros, catálogos y cartelería para empresas en todo Chile.
+                </p>
+                <div class="flex flex-wrap items-center gap-3">
+                    <!--
+                    <a href="{% url 'login' %}"
+                       class="inline-flex items-center gap-2 bg-sky-500 hover:bg-sky-400 text-zinc-950 font-semibold text-sm px-5 py-3 rounded-lg transition-colors shadow-lg shadow-sky-500/20">
+                        Iniciar sesión
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                        </svg>
+                    </a>
+                    -->
+                    <a href="#servicios"
+                       class="inline-flex items-center gap-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-zinc-100 font-medium text-sm px-5 py-3 rounded-lg transition-colors">
+                        Ver servicios
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TRUST STRIP -->
+    <section class="border-y border-zinc-800/60 bg-zinc-950/50">
+        <div class="mx-auto max-w-7xl px-4 lg:px-6 py-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <p class="text-[11px] font-semibold text-zinc-500 uppercase tracking-widest">Hemos trabajado con</p>
+                <div class="flex flex-wrap items-center justify-center gap-x-10 gap-y-3">
+                    <span class="text-lg font-semibold text-zinc-400 tracking-tight">Copec</span>
+                    <span class="text-lg font-semibold text-zinc-400 tracking-tight">Red Salud</span>
+                    <span class="text-sm text-zinc-600">·</span>
+                    <span class="text-sm text-zinc-500">empresas de distintos sectores</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SERVICIOS -->
+    <section id="servicios" class="mx-auto max-w-7xl px-4 lg:px-6 py-20 lg:py-28">
+        <div class="max-w-2xl mb-14">
+            <p class="text-[11px] font-semibold text-sky-400 uppercase tracking-widest mb-3">Servicios</p>
+            <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-50 mb-3">
+                Tres formas de hacer que tu marca se vea.
+            </h2>
+            <p class="text-base text-zinc-400 leading-relaxed">
+                Producción propia, control de calidad en cada etapa y equipo de instalación en terreno.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- Servicio 1 -->
+            <article class="group bg-zinc-900 border border-zinc-800 rounded-2xl p-7 hover:border-sky-500/40 transition-colors">
+                <div class="h-10 w-10 rounded-lg bg-sky-500/10 border border-sky-500/20 flex items-center justify-center mb-6">
+                    <span class="text-[10px] font-bold text-sky-400 tracking-widest">01</span>
+                </div>
+                <h3 class="text-lg font-semibold text-zinc-100 mb-2">Afiches corporativos</h3>
+                <p class="text-sm text-zinc-400 leading-relaxed">
+                    Publicidad exterior y de gran formato para campañas en retail, salud, minería y educación.
+                </p>
+                <ul class="mt-6 pt-5 border-t border-zinc-800/70 space-y-1.5 text-xs text-zinc-500">
+                    <li class="flex items-center gap-2">
+                        <span class="h-1 w-1 rounded-full bg-sky-500"></span>
+                        Gran formato y alta durabilidad
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="h-1 w-1 rounded-full bg-sky-500"></span>
+                        Tintas resistentes a exterior
+                    </li>
+                </ul>
+            </article>
+
+            <!-- Servicio 2 -->
+            <article class="group bg-zinc-900 border border-zinc-800 rounded-2xl p-7 hover:border-sky-500/40 transition-colors">
+                <div class="h-10 w-10 rounded-lg bg-sky-500/10 border border-sky-500/20 flex items-center justify-center mb-6">
+                    <span class="text-[10px] font-bold text-sky-400 tracking-widest">02</span>
+                </div>
+                <h3 class="text-lg font-semibold text-zinc-100 mb-2">Libros e impresos</h3>
+                <p class="text-sm text-zinc-400 leading-relaxed">
+                    Impresión y encuadernación de libros, catálogos, memorias y material editorial.
+                </p>
+                <ul class="mt-6 pt-5 border-t border-zinc-800/70 space-y-1.5 text-xs text-zinc-500">
+                    <li class="flex items-center gap-2">
+                        <span class="h-1 w-1 rounded-full bg-sky-500"></span>
+                        Tirajes cortos y largos
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="h-1 w-1 rounded-full bg-sky-500"></span>
+                        Encuadernación artesanal e industrial
+                    </li>
+                </ul>
+            </article>
+
+            <!-- Servicio 3 -->
+            <article class="group bg-zinc-900 border border-zinc-800 rounded-2xl p-7 hover:border-sky-500/40 transition-colors">
+                <div class="h-10 w-10 rounded-lg bg-sky-500/10 border border-sky-500/20 flex items-center justify-center mb-6">
+                    <span class="text-[10px] font-bold text-sky-400 tracking-widest">03</span>
+                </div>
+                <h3 class="text-lg font-semibold text-zinc-100 mb-2">Cartelería e instalaciones</h3>
+                <p class="text-sm text-zinc-400 leading-relaxed">
+                    Fabricación e instalación de carteles y señalética en terreno, con equipo propio.
+                </p>
+                <ul class="mt-6 pt-5 border-t border-zinc-800/70 space-y-1.5 text-xs text-zinc-500">
+                    <li class="flex items-center gap-2">
+                        <span class="h-1 w-1 rounded-full bg-sky-500"></span>
+                        Cobertura nacional
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="h-1 w-1 rounded-full bg-sky-500"></span>
+                        Montaje profesional
+                    </li>
+                </ul>
+            </article>
+        </div>
+    </section>
+
+    <!-- CTA FINAL -->
+    <section class="mx-auto max-w-7xl px-4 lg:px-6 pb-20 lg:pb-28">
+        <div class="relative overflow-hidden bg-gradient-to-br from-zinc-900 to-zinc-950 border border-zinc-800 rounded-3xl p-8 lg:p-14">
+            <div class="absolute top-0 right-0 w-[400px] h-[400px] bg-sky-500/10 rounded-full blur-[100px] pointer-events-none"></div>
+            <div class="relative max-w-2xl">
+                <p class="text-[11px] font-semibold text-sky-400 uppercase tracking-widest mb-3">Contacto</p>
+                <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-50 mb-4 leading-tight">
+                    ¿Listo para tu próximo proyecto?
+                </h2>
+                <p class="text-base text-zinc-400 mb-8 leading-relaxed">
+                    Cotiza con nosotros
+                </p>
+                <!--
+                <a href="{% url 'login' %}"
+                   class="inline-flex items-center gap-2 bg-sky-500 hover:bg-sky-400 text-zinc-950 font-semibold text-sm px-5 py-3 rounded-lg transition-colors shadow-lg shadow-sky-500/20">
+                    Ingresar al sistema
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                    </svg>
+                </a>
+                -->
+            
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-zinc-800/60 bg-zinc-950">
+        <div class="mx-auto max-w-7xl px-4 lg:px-6 py-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="relative h-8 w-8 rounded-lg bg-gradient-to-br from-sky-400 to-cyan-500 flex items-center justify-center ring-1 ring-white/10">
+                        <span class="text-[10px] font-bold text-zinc-950 tracking-tight leading-none">2M</span>
+                    </div>
+                    <div class="text-sm">
+                        <span class="font-semibold text-zinc-100">2M2S <span class="text-sky-400">Prisma</span></span>
+                        <span class="text-zinc-600 mx-2">·</span>
+                        <span class="text-zinc-500">Imprenta y soluciones gráficas</span>
+                    </div>
+                </div>
+                <p class="text-xs text-zinc-600">
+                    &copy; {% now "Y" %} 2M2S Prisma. Todos los derechos reservados.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
