@@ -4,7 +4,7 @@ from django.conf import settings
 from customers.models import Customer
 from materials.models import Material
 from inventory.models import LocationInventory
-
+from django.utils import timezone 
 
 class WorkOrderStatus(models.Model):
     """Estados de Orden de Trabajo"""
@@ -77,6 +77,14 @@ class WorkOrder(models.Model):
     
     notes = models.TextField(blank=True, verbose_name="Notes")
     
+    # ✅ NUEVO CAMPO: Motivo de cancelación
+    cancellation_reason = models.TextField(
+        blank=True, 
+        null=True, 
+        verbose_name="Cancellation Reason",
+        help_text="Obligatorio si la OT es cancelada."
+    )
+    
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     created_by = models.ForeignKey(
@@ -92,7 +100,57 @@ class WorkOrder(models.Model):
         ordering = ['-issue_date', 'work_order_number']
     
     def __str__(self):
-        return f"{self.work_order_number} - {self.customer.name}"
+        # ✅ Blindado: Si no hay cliente, evita el crash
+        customer_name = self.customer.name if self.customer_id else "Sin Cliente"
+        return f"{self.work_order_number} - {customer_name}"
+    
+    # =====================================================================
+    # ✅ NUEVOS MÉTODOS: MÁQUINA DE ESTADOS
+    # =====================================================================
+    
+    def can_be_edited(self):
+        """Regla de negocio: Solo editable en estado CREADA."""
+        return self.status.symbol == 'CREADA'
+
+    def can_register_activity(self):
+        """Regla de negocio: Solo se registran consumos/horas en EN_PROCESO."""
+        return self.status.symbol == 'EN_PROCESO'
+
+    def is_terminal_state(self):
+        """Regla de negocio: COMPLETADA y CANCELADA son estados finales."""
+        return self.status.symbol in ['COMPLETADA', 'CANCELADA']
+
+    def can_be_cancelled(self):
+        """Regla de negocio: Solo se puede cancelar si no está en estado terminal."""
+        return not self.is_terminal_state()
+
+    def cancel(self, reason, user):
+        """Método seguro para cancelar la OT."""
+        if self.is_terminal_state():
+            raise ValueError(f"No se puede cancelar una OT en estado {self.status.symbol}.")
+        
+        if not reason or not reason.strip():
+            raise ValueError("El motivo de cancelación es obligatorio.")
+
+        cancelled_status = WorkOrderStatus.objects.get(symbol='CANCELADA')
+        
+        self.status = cancelled_status
+        self.cancellation_reason = reason.strip()
+        self.closing_date = timezone.now().date()
+        self.save()
+
+    def release_to_production(self):
+        """Método para liberar la OT de CREADA a EN_PROCESO."""
+        if self.status.symbol != 'CREADA':
+            raise ValueError(f"Solo se puede liberar una OT en estado CREADA. Estado actual: {self.status.symbol}")
+        
+        in_process_status = WorkOrderStatus.objects.get(symbol='EN_PROCESO')
+        self.status = in_process_status
+        self.save()
+
+    # =====================================================================
+    # MÉTODOS EXISTENTES (INTACTOS)
+    # =====================================================================
     
     def calculate_deviation_percentage(self):
         """Calcula desviación entre costo estimado y real"""

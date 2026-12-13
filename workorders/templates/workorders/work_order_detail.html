@@ -22,7 +22,8 @@
             </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <!-- ############################### -->
+                <div class="flex flex-wrap items-center gap-2">
             <a href="{% url 'workorders:work_order_list' %}"
                class="inline-flex items-center gap-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-zinc-100 font-medium text-sm px-3.5 py-2.5 rounded-lg transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
@@ -32,41 +33,140 @@
                 Volver
             </a>
 
-            {% if can_edit and work_order.status.symbol != 'COMPLETED' %}
-                <a href="{% url 'workorders:work_order_edit' work_order.pk %}"
-                   class="inline-flex items-center gap-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 font-medium text-sm px-3.5 py-2.5 rounded-lg transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
-                    </svg>
-                    Editar
-                </a>
-                <a href="{% url 'workorders:work_order_assign' work_order.pk %}"
-                   class="inline-flex items-center gap-2 bg-violet-500/10 hover:bg-violet-500/20 border border-violet-500/30 text-violet-300 font-medium text-sm px-3.5 py-2.5 rounded-lg transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                        <circle cx="9" cy="7" r="4"/>
-                        <line x1="19" x2="19" y1="8" y2="14"/>
-                        <line x1="22" x2="16" y1="11" y2="11"/>
-                    </svg>
-                    Asignar personal
-                </a>
-                <a href="{% url 'workorders:work_order_close' work_order.pk %}"
-                   class="inline-flex items-center gap-2 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 font-medium text-sm px-3.5 py-2.5 rounded-lg transition-colors">
+            {# ========================================== #}
+            {# ESTADO: CREADA (BORRADOR)                   #}
+            {# ========================================== #}
+            {% if work_order.status.symbol == 'CREADA' %}
+                {% if can_edit %}
+                    <a href="{% url 'workorders:work_order_edit' work_order.pk %}"
+                       class="inline-flex items-center gap-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 font-medium text-sm px-3.5 py-2.5 rounded-lg transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
+                        </svg>
+                        Editar
+                    </a>
+                    <a href="{% url 'workorders:work_order_assign' work_order.pk %}"
+                       class="inline-flex items-center gap-2 bg-violet-500/10 hover:bg-violet-500/20 border border-violet-500/30 text-violet-300 font-medium text-sm px-3.5 py-2.5 rounded-lg transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <line x1="19" x2="19" y1="8" y2="14"/>
+                            <line x1="22" x2="16" y1="11" y2="11"/>
+                        </svg>
+                        Asignar personal
+                    </a>
+                    
+                    {# Botón: Liberar a Planta #}
+                    <form method="post" action="{% url 'workorders:work_order_release' work_order.pk %}" class="inline">
+                        {% csrf_token %}
+                        <button type="submit"
+                                onclick="return confirm('¿Liberar esta OT a producción? Una vez liberada, no podrá editarse la cabecera.')"
+                                class="inline-flex items-center gap-2 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-300 font-medium text-sm px-3.5 py-2.5 rounded-lg transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                            </svg>
+                            Liberar a Planta
+                        </button>
+                    </form>
+
+                    {# Botón: Cancelar OT #}
+                    <button type="button"
+                            onclick="openCancelModal()"
+                            class="inline-flex items-center gap-2 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 font-medium text-sm px-3.5 py-2.5 rounded-lg transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+                        </svg>
+                        Cancelar OT
+                    </button>
+                {% endif %}
+            {% endif %}
+
+            {# ========================================== #}
+            {# ESTADO: EN_PROCESO                          #}
+            {# ========================================== #}
+            {% if work_order.status.symbol == 'EN_PROCESO' %}
+                {% if can_edit %}
+                    <a href="{% url 'workorders:daily_consumption_create' work_order.pk %}"
+                       class="inline-flex items-center gap-2 bg-orange-500/10 hover:bg-orange-500/20 border border-orange-500/30 text-orange-300 font-medium text-sm px-3.5 py-2.5 rounded-lg transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                            <line x1="12" y1="22.08" x2="12" y2="12"/>
+                        </svg>
+                        Registrar Consumo
+                    </a>
+                    <a href="{% url 'workorders:daily_labor_create' work_order.pk %}"
+                       class="inline-flex items-center gap-2 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 font-medium text-sm px-3.5 py-2.5 rounded-lg transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                        Registrar Horas
+                    </a>
+                    <a href="{% url 'workorders:work_order_close' work_order.pk %}"
+                       class="inline-flex items-center gap-2 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 font-medium text-sm px-3.5 py-2.5 rounded-lg transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                        Cerrar OT
+                    </a>
+                    <button type="button"
+                            onclick="openCancelModal()"
+                            class="inline-flex items-center gap-2 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 font-medium text-sm px-3.5 py-2.5 rounded-lg transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+                        </svg>
+                        Cancelar OT
+                    </button>
+                {% endif %}
+            {% endif %}
+
+            {# ========================================== #}
+            {# ESTADOS TERMINALES (COMPLETADA / CANCELADA) #}
+            {# ========================================== #}
+            {% if work_order.is_terminal_state %}
+                <span class="inline-flex items-center gap-2 bg-zinc-800/50 border border-zinc-700 text-zinc-500 font-medium text-sm px-3.5 py-2.5 rounded-lg cursor-not-allowed">
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
                          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
                         <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                     </svg>
-                    Cerrar OT
-                </a>
+                    Solo Lectura
+                </span>
             {% endif %}
         </div>
     </div>
 </div>
 
 <div class="max-w-7xl mx-auto space-y-6">
+
+    {# ========================================== #}
+    {# MOTIVO DE CANCELACIÓN (si aplica)           #}
+    {# ========================================== #}
+    {% if work_order.status.symbol == 'CANCELADA' and work_order.cancellation_reason %}
+    <div class="flex items-start gap-3 bg-rose-500/5 border border-rose-500/20 rounded-xl px-4 py-3.5" role="alert">
+        <svg class="h-5 w-5 text-rose-400 flex-shrink-0 mt-0.5" xmlns="http://www.w3.org/2000/svg"
+             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <div>
+            <p class="text-sm font-semibold text-rose-300">OT Cancelada</p>
+            <p class="text-xs text-rose-400/90 mt-0.5">
+                <span class="font-semibold">Motivo:</span> {{ work_order.cancellation_reason }}
+            </p>
+        </div>
+    </div>
+    {% endif %}
 
     <!-- Alerta de desviación -->
     {% if has_alert %}
@@ -94,15 +194,18 @@
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5">
             <p class="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Estado</p>
             <div class="mt-2">
+                {# ✅ ACTUALIZADO: Símbolos de estado correctos #}
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-full border
-                    {% if work_order.status.symbol == 'COMPLETED' %}bg-emerald-500/10 text-emerald-400 border-emerald-500/20
-                    {% elif work_order.status.symbol == 'IN_PROGRESS' %}bg-amber-500/10 text-amber-400 border-amber-500/20
-                    {% elif work_order.status.symbol == 'CANCELLED' %}bg-rose-500/10 text-rose-400 border-rose-500/20
+                    {% if work_order.status.symbol == 'COMPLETADA' %}bg-emerald-500/10 text-emerald-400 border-emerald-500/20
+                    {% elif work_order.status.symbol == 'EN_PROCESO' %}bg-amber-500/10 text-amber-400 border-amber-500/20
+                    {% elif work_order.status.symbol == 'CANCELADA' %}bg-rose-500/10 text-rose-400 border-rose-500/20
+                    {% elif work_order.status.symbol == 'CREADA' %}bg-sky-500/10 text-sky-400 border-sky-500/20
                     {% else %}bg-zinc-500/10 text-zinc-400 border-zinc-500/20{% endif %}">
                     <span class="h-1.5 w-1.5 rounded-full
-                        {% if work_order.status.symbol == 'COMPLETED' %}bg-emerald-400
-                        {% elif work_order.status.symbol == 'IN_PROGRESS' %}bg-amber-400
-                        {% elif work_order.status.symbol == 'CANCELLED' %}bg-rose-400
+                        {% if work_order.status.symbol == 'COMPLETADA' %}bg-emerald-400
+                        {% elif work_order.status.symbol == 'EN_PROCESO' %}bg-amber-400
+                        {% elif work_order.status.symbol == 'CANCELADA' %}bg-rose-400
+                        {% elif work_order.status.symbol == 'CREADA' %}bg-sky-400
                         {% else %}bg-zinc-500{% endif %}"></span>
                     {{ work_order.status.name }}
                 </span>
@@ -167,7 +270,8 @@
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden">
         <div class="px-6 py-4 border-b border-zinc-800 flex items-center justify-between">
             <h3 class="text-sm font-semibold text-zinc-100">Consumos diarios</h3>
-            {% if can_edit and work_order.status.symbol != 'COMPLETED' %}
+            {# ✅ ACTUALIZADO: Solo visible en EN_PROCESO #}
+            {% if can_edit and work_order.status.symbol == 'EN_PROCESO' %}
             <a href="{% url 'workorders:daily_consumption_create' work_order.pk %}"
                class="inline-flex items-center gap-1.5 bg-sky-500 hover:bg-sky-400 text-zinc-950 font-semibold text-xs px-3 py-1.5 rounded-lg transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
@@ -216,7 +320,8 @@
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden">
         <div class="px-6 py-4 border-b border-zinc-800 flex items-center justify-between">
             <h3 class="text-sm font-semibold text-zinc-100">Horas trabajadas</h3>
-            {% if can_edit and work_order.status.symbol != 'COMPLETED' %}
+            {# ✅ ACTUALIZADO: Solo visible en EN_PROCESO #}
+            {% if can_edit and work_order.status.symbol == 'EN_PROCESO' %}
             <a href="{% url 'workorders:daily_labor_create' work_order.pk %}"
                class="inline-flex items-center gap-1.5 bg-sky-500 hover:bg-sky-400 text-zinc-950 font-semibold text-xs px-3 py-1.5 rounded-lg transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
@@ -322,5 +427,67 @@
     </div>
 
 </div>
+
+{# ========================================== #}
+{# MODAL DE CANCELACIÓN (Oculto por defecto)   #}
+{# ========================================== #}
+<div id="cancelModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+        <div class="flex items-start gap-3 mb-4">
+            <div class="flex-shrink-0 w-10 h-10 rounded-full bg-rose-500/10 flex items-center justify-center">
+                <svg class="h-5 w-5 text-rose-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+            </div>
+            <div>
+                <h3 class="text-lg font-semibold text-zinc-100">Cancelar Orden de Trabajo</h3>
+                <p class="text-sm text-zinc-400 mt-1">Esta acción no se puede deshacer. La OT quedará bloqueada permanentemente.</p>
+            </div>
+        </div>
+
+        <form method="post" action="{% url 'workorders:work_order_cancel' work_order.pk %}">
+            {% csrf_token %}
+            <div class="mb-4">
+                <label for="cancellation_reason" class="block text-sm font-medium text-zinc-300 mb-2">
+                    Motivo de cancelación <span class="text-rose-400">*</span>
+                </label>
+                <textarea id="cancellation_reason" name="cancellation_reason" rows="4" required
+                          class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/50"
+                          placeholder="Ej: Cliente canceló el pedido, falta de materia prima, error en diseño..."></textarea>
+                <p class="text-xs text-zinc-500 mt-1">Este motivo quedará registrado como parte del historial de la OT.</p>
+            </div>
+
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeCancelModal()"
+                        class="px-4 py-2 text-sm font-medium text-zinc-400 hover:text-zinc-200 transition-colors">
+                    Volver
+                </button>
+                <button type="submit"
+                        class="px-4 py-2 text-sm font-medium bg-rose-500 hover:bg-rose-600 text-white rounded-lg transition-colors">
+                    Confirmar Cancelación
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openCancelModal() {
+    document.getElementById('cancelModal').classList.remove('hidden');
+    document.getElementById('cancelModal').classList.add('flex');
+}
+
+function closeCancelModal() {
+    document.getElementById('cancelModal').classList.add('hidden');
+    document.getElementById('cancelModal').classList.remove('flex');
+}
+
+// Cerrar modal al hacer clic fuera
+document.getElementById('cancelModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeCancelModal();
+    }
+});
+</script>
 
 {% endblock %}

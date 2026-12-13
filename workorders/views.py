@@ -3,8 +3,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.http import HttpResponse
-from django.db import models
+from django.http import HttpResponse, JsonResponse
+from django.db import models, IntegrityError
 from django.forms import inlineformset_factory
 from django.utils import timezone
 from decimal import Decimal
@@ -23,29 +23,21 @@ from .forms import (
     WorkOrderForm, WorkOrderMaterialForm, WorkOrderTaskForm,
     WorkOrderAssignmentForm, WorkOrderDailyConsumptionForm, WorkOrderDailyLaborForm
 )
-from django.http import JsonResponse
 
 
 # ==============================================================================
-# VISTAS PRINCIPALES DE ÓRDENES DE TRABAJO
+# API ENDPOINTS
 # ==============================================================================
-
-
 
 @login_required
 def get_material_consumption_info(request, work_order_pk, material_id):
-    """
-    API endpoint para obtener información de consumo de un material específico en una OT.
-    Retorna: estimado, consumido, disponible, stock actual del material.
-    """
+    """API endpoint para obtener información de consumo de un material específico en una OT."""
     work_order = get_object_or_404(WorkOrder, pk=work_order_pk)
     material = get_object_or_404(Material, pk=material_id)
     
-    # Obtener la estimación de este material en la OT
     estimated = work_order.estimated_materials.filter(material=material).first()
     estimated_qty = estimated.estimated_quantity if estimated else 0
     
-    # Calcular total consumido de este material en la OT
     consumed = work_order.daily_consumptions.filter(material=material).aggregate(
         total_consumed=models.Sum('quantity_consumed'),
         total_waste=models.Sum('waste_quantity')
@@ -54,7 +46,6 @@ def get_material_consumption_info(request, work_order_pk, material_id):
     total_waste = consumed['total_waste'] or 0
     total_used = total_consumed + total_waste
     
-    # Calcular disponible (estimado - consumido)
     available = estimated_qty - total_used
     
     data = {
@@ -73,7 +64,9 @@ def get_material_consumption_info(request, work_order_pk, material_id):
     return JsonResponse(data)
 
 
-
+# ==============================================================================
+# VISTAS PRINCIPALES DE ÓRDENES DE TRABAJO
+# ==============================================================================
 
 @login_required
 def work_order_list(request):
@@ -125,10 +118,7 @@ def work_order_list(request):
 
 @login_required
 def work_order_create(request):
-    """
-    HU05 - Paso 1: Crear OT con cliente, materiales estimados y tareas.
-    Después de guardar, redirige al Paso 2 (asignación de personal).
-    """
+    """HU05 - Paso 1: Crear OT con cliente, materiales estimados y tareas."""
     max_permission = UserRole.objects.filter(user_id=request.user).aggregate(
         max_permission=models.Max('role__workorders')
     )['max_permission'] or 0
@@ -136,17 +126,18 @@ def work_order_create(request):
     if max_permission < 2:
         return redirect('workorders:work_order_list')
     
-    # Formsets inline para materiales y tareas
     MaterialFormSet = inlineformset_factory(
         WorkOrder, WorkOrderMaterial,
         form=WorkOrderMaterialForm,
-        extra=1, can_delete=True
+        extra=1,  
+        can_delete=True
     )
     
     TaskFormSet = inlineformset_factory(
         WorkOrder, WorkOrderTask,
         form=WorkOrderTaskForm,
-        extra=2, can_delete=True
+        extra=1, 
+        can_delete=True
     )
     
     if request.method == 'POST':
@@ -154,9 +145,28 @@ def work_order_create(request):
         material_formset = MaterialFormSet(request.POST, prefix='materials')
         task_formset = TaskFormSet(request.POST, prefix='tasks')
         
+        print("="*80)
+        print("🔍 DEBUG: VALIDACIÓN DEL FORMULARIO PRINCIPAL")
+        print(f"¿Es válido el form principal?: {form.is_valid()}")
+        
+        if not form.is_valid():
+            print("❌ ERRORES DEL FORMULARIO PRINCIPAL:")
+            print(form.errors)
+            print("📋 DATOS RECIBIDOS (cleaned_data):")
+            print(form.cleaned_data)
+        print("-" * 80)
+        
         if form.is_valid() and material_formset.is_valid() and task_formset.is_valid():
+            print("✅ TODOS LOS FORMULARIOS SON VÁLIDOS")
+            
             work_order = form.save(commit=False)
+            
+            # 🔍 DEBUG: Verificar si el cliente se asignó correctamente
+            print(f"🔍 WORK ORDER CUSTOMER ID DESPUÉS DE SAVE: {work_order.customer_id}")
+            
             work_order.created_by = request.user
+            created_status = WorkOrderStatus.objects.get(symbol='CREADA')
+            work_order.status = created_status
             work_order.save()
             
             material_formset.instance = work_order
@@ -165,12 +175,20 @@ def work_order_create(request):
             task_formset.instance = work_order
             task_formset.save()
             
-            messages.success(
-                request, 
-                f'✅ OT {work_order.work_order_number} creada. Ahora asigna el personal a las tareas.'
-            )
-            # Redirigir al Paso 2 del wizard
+            print(f"🎉 OT {work_order.work_order_number} creada exitosamente")
+            print(f"📦 Materiales guardados: {work_order.estimated_materials.count()}")
+            print(f"📦 Tareas guardadas: {work_order.tasks.count()}")
+            print("="*80)
+            
+            messages.success(request, f'✅ OT {work_order.work_order_number} creada. Ahora asigna el personal.')
             return redirect('workorders:work_order_assign', pk=work_order.pk)
+        else:
+            print("⚠️ VALIDACIÓN FALLIDA. No se creó la OT.")
+            print(f"   - Material formset errors: {material_formset.errors}")
+            print(f"   - Task formset errors: {task_formset.errors}")
+            print("="*80)
+            messages.error(request, '❌ Hubo errores al crear la OT. Revisa los campos marcados en rojo.')
+            
     else:
         form = WorkOrderForm()
         material_formset = MaterialFormSet(prefix='materials')
@@ -186,10 +204,7 @@ def work_order_create(request):
 
 @login_required
 def work_order_assign_personnel(request, pk):
-    """
-    HU05 - Paso 2: Asignar personal a las tareas de la OT recién creada.
-    Permite asignar uno o más trabajadores a cada tarea definida.
-    """
+    """HU05 - Paso 2: Asignar personal a las tareas de la OT."""
     max_permission = UserRole.objects.filter(user_id=request.user).aggregate(
         max_permission=models.Max('role__workorders')
     )['max_permission'] or 0
@@ -198,29 +213,40 @@ def work_order_assign_personnel(request, pk):
         return redirect('workorders:work_order_list')
     
     work_order = get_object_or_404(WorkOrder, pk=pk)
+    
+    # Guardián: Solo se puede asignar personal si la OT está CREADA
+    if not work_order.can_be_edited():
+        messages.error(
+            request, 
+            f"La OT {work_order.work_order_number} está en estado '{work_order.status.name}'. "
+            f"El personal solo puede asignarse en estado 'Creada'."
+        )
+        return redirect('workorders:work_order_detail', pk=pk)
+    
     tasks = work_order.tasks.all()
     
+    # ✅ MODIFICADO: Si no hay tareas, mostrar mensaje pero permitir continuar
     if not tasks.exists():
-        messages.warning(request, 'No hay tareas definidas. Edita la OT para agregar tareas primero.')
-        return redirect('workorders:work_order_edit', pk=pk)
+        messages.warning(
+            request, 
+            f'⚠️ La OT {work_order.work_order_number} no tiene tareas definidas. '
+            f'Puedes asignar personal más tarde desde el detalle de la OT.'
+        )
+        return redirect('workorders:work_order_detail', pk=pk)
     
     if request.method == 'POST':
         assignments_created = 0
         assignments_updated = 0
         
-        # Procesar cada tarea: el formulario envía workers por tarea
         for task in tasks:
             worker_ids = request.POST.getlist(f'task_{task.pk}_workers')
             
             for worker_id in worker_ids:
                 if worker_id:
-                    # ✅ Usar update_or_create para evitar IntegrityError
                     assignment, created = WorkOrderAssignment.objects.update_or_create(
                         work_order=work_order,
                         worker_id=worker_id,
-                        defaults={
-                            'task': task,
-                        }
+                        defaults={'task': task}
                     )
                     
                     if created:
@@ -228,7 +254,6 @@ def work_order_assign_personnel(request, pk):
                     else:
                         assignments_updated += 1
         
-        # Mensaje de éxito
         if assignments_created > 0 or assignments_updated > 0:
             msg_parts = []
             if assignments_created > 0:
@@ -241,7 +266,6 @@ def work_order_assign_personnel(request, pk):
         
         return redirect('workorders:work_order_detail', pk=work_order.pk)
     
-    # GET: mostrar formulario de asignación
     from django.contrib.auth import get_user_model
     User = get_user_model()
     active_workers = User.objects.filter(is_active=True).order_by('username')
@@ -252,6 +276,7 @@ def work_order_assign_personnel(request, pk):
         'workers': active_workers,
         'title': f'Asignar Personal - OT {work_order.work_order_number}'
     })
+
 
 @login_required
 def work_order_detail(request, pk):
@@ -268,13 +293,10 @@ def work_order_detail(request, pk):
         pk=pk
     )
 
-    # Agrupar tareas con sus trabajadores asignados
-    # Traemos todas las asignaciones de una sola vez para evitar consultas N+1
     all_assignments = work_order.assignments.select_related('worker').all()
 
     tasks_data = []
     for task in work_order.tasks.all():
-        # Filtra en memoria  las asignaciones de esta tarea específica
         workers = [assign.worker for assign in all_assignments if assign.task_id == task.pk]
         
         tasks_data.append({
@@ -285,7 +307,7 @@ def work_order_detail(request, pk):
     return render(request, 'workorders/work_order_detail.html', {
         'work_order': work_order,
         'materials': work_order.estimated_materials.select_related('material').all(),
-        'tasks_data': tasks_data,  # Enviamo de la lista agrupada
+        'tasks_data': tasks_data,
         'consumptions': work_order.daily_consumptions.select_related('material').all(),
         'labor_records': work_order.daily_labor.select_related('worker').all(),
         'can_edit': max_permission == 2,
@@ -296,45 +318,104 @@ def work_order_detail(request, pk):
 
 @login_required
 def work_order_edit(request, pk):
-    """Editar orden de trabajo existente"""
+    print("="*60)
+    print(f"🚀 ENTRANDO A work_order_edit para OT #{pk}")
+    print(f"📋 Método: {request.method}")
+    print("="*60)
+    
     max_permission = UserRole.objects.filter(user_id=request.user).aggregate(
         max_permission=models.Max('role__workorders')
     )['max_permission'] or 0
     
+    print(f"✅ Paso 1: max_permission = {max_permission}")
+    
     if max_permission < 2:
+        print(f"❌ Permisos insuficientes, redirigiendo...")
         return redirect('workorders:work_order_list')
     
     work_order = get_object_or_404(WorkOrder, pk=pk)
+    print(f"✅ Paso 2: work_order obtenido = {work_order.work_order_number}")
+    
+    # Guardián: Solo editable en estado CREADA
+    print(f"✅ Paso 3: Verificando guardián...")
+    print(f"   - work_order.status = {work_order.status}")
+    print(f"   - work_order.status.symbol = {work_order.status.symbol}")
+    print(f"   - can_be_edited() = {work_order.can_be_edited()}")
+    
+    if not work_order.can_be_edited():
+        print(f"❌ Guardián bloqueó la edición, redirigiendo...")
+        messages.error(
+            request, 
+            f"La OT {work_order.work_order_number} está en estado '{work_order.status.name}' "
+            f"y no puede ser editada. Solo las OT en estado 'Creada' son editables."
+        )
+        return redirect('workorders:work_order_detail', pk=pk)
+    
+    print(f"✅ Paso 4: Guardián aprobado, creando formsets...")
+    
     
     MaterialFormSet = inlineformset_factory(
         WorkOrder, WorkOrderMaterial,
         form=WorkOrderMaterialForm,
-        extra=1, can_delete=True
+        extra=1,
+        can_delete=True
     )
     
     TaskFormSet = inlineformset_factory(
         WorkOrder, WorkOrderTask,
         form=WorkOrderTaskForm,
-        extra=1, can_delete=True
+        extra=1,
+        can_delete=True
     )
     
+    print(f"✅ Paso 5: Formsets creados")
+    
     if request.method == 'POST':
+        print(f"✅ Paso 6: Procesando POST...")
+        
         form = WorkOrderForm(request.POST, instance=work_order)
         material_formset = MaterialFormSet(request.POST, instance=work_order, prefix='materials')
         task_formset = TaskFormSet(request.POST, instance=work_order, prefix='tasks')
         
+        print(f"✅ Paso 7: Formularios instanciados")
+        print(f"   - form.is_valid() = {form.is_valid()}")
+        print(f"   - material_formset.is_valid() = {material_formset.is_valid()}")
+        print(f"   - task_formset.is_valid() = {task_formset.is_valid()}")
+        
+        if not form.is_valid():
+            print(f"❌ Errores en form principal: {form.errors}")
+        
+        if not material_formset.is_valid():
+            print(f"❌ Errores en material_formset: {material_formset.errors}")
+        
+        if not task_formset.is_valid():
+            print(f"❌ Errores en task_formset: {task_formset.errors}")
+        
         if form.is_valid() and material_formset.is_valid() and task_formset.is_valid():
+            print(f"✅ Paso 8: Todos válidos, guardando...")
             form.save()
             material_formset.save()
             task_formset.save()
             
-            messages.success(request, f'OT {work_order.work_order_number} actualizada')
+            print(f"✅ OT {work_order.work_order_number} actualizada exitosamente")
+            print("="*60)
+            
+            messages.success(request, f'✅ OT {work_order.work_order_number} actualizada exitosamente')
             return redirect('workorders:work_order_detail', pk=work_order.pk)
+        else:
+            print(f"⚠️ Validación fallida. No se guardaron los cambios.")
+            print("="*60)
+            messages.error(
+                request, 
+                '❌ Hubo errores al guardar la OT. Revisa los campos marcados en rojo abajo.'
+            )
     else:
+        print(f"✅ Paso 6 (GET): Renderizando formulario vacío...")
         form = WorkOrderForm(instance=work_order)
         material_formset = MaterialFormSet(instance=work_order, prefix='materials')
         task_formset = TaskFormSet(instance=work_order, prefix='tasks')
     
+    print(f"✅ Paso 9: Renderizando template...")
     return render(request, 'workorders/work_order_form.html', {
         'form': form,
         'material_formset': material_formset,
@@ -346,11 +427,7 @@ def work_order_edit(request, pk):
 
 @login_required
 def work_order_close(request, pk):
-    """
-    HU06 - Cierre de OT con pantalla de confirmación.
-    GET: muestra resumen de consumos (con merma) y horas por operario.
-    POST: confirma el cierre y calcula el costo real final.
-    """
+    """HU06 - Cierre de OT con pantalla de confirmación."""
     max_permission = UserRole.objects.filter(user_id=request.user).aggregate(
         max_permission=models.Max('role__workorders')
     )['max_permission'] or 0
@@ -363,22 +440,24 @@ def work_order_close(request, pk):
         pk=pk
     )
     
-    # Validar que la OT no esté ya cerrada
-    if work_order.status.symbol == 'COMPLETED':
-        messages.warning(request, f'La OT {work_order.work_order_number} ya está cerrada.')
+    # ✅ NUEVO GUARDIÁN: Solo se puede cerrar si está EN_PROCESO
+    # (Reemplaza la validación antigua que solo verificaba COMPLETED)
+    if not work_order.can_register_activity():
+        messages.error(
+            request, 
+            f"La OT {work_order.work_order_number} está en estado '{work_order.status.name}'. "
+            f"Solo se pueden cerrar OT en estado 'En Proceso'."
+        )
         return redirect('workorders:work_order_detail', pk=pk)
     
     if request.method == 'POST':
-        # Calcular costo real final
         work_order.real_cost = work_order.calculate_real_cost()
         work_order.closing_date = timezone.now().date()
         
-        # Cambiar estado a "Completed"
-        completed_status = get_object_or_404(WorkOrderStatus, symbol='COMPLETED')
+        completed_status = get_object_or_404(WorkOrderStatus, symbol='COMPLETADA')
         work_order.status = completed_status
         work_order.save()
         
-        # Alerta de desviación (CA09.2)
         if work_order.has_cost_deviation_alert():
             deviation = work_order.calculate_deviation_percentage()
             messages.warning(
@@ -394,14 +473,12 @@ def work_order_close(request, pk):
     consumptions = work_order.daily_consumptions.select_related('material').all()
     labor_records = work_order.daily_labor.select_related('worker').all()
     
-    # Calcular totales para el resumen
     total_material_cost = sum(c.total_cost() for c in consumptions)
     total_labor_cost = sum(l.total_cost() for l in labor_records)
     total_waste_cost = sum(
         (c.waste_quantity * c.unit_cost) for c in consumptions if c.waste_quantity
     )
     
-    # Agrupar horas por operario
     labor_by_worker = {}
     for labor in labor_records:
         worker_name = labor.worker.username
@@ -429,20 +506,99 @@ def work_order_close(request, pk):
     })
 
 
+@login_required
+def work_order_release(request, pk):
+    """
+    Liberar OT de CREADA a EN_PROCESO.
+    Solo se puede liberar si la OT está en estado CREADA.
+    """
+    max_permission = UserRole.objects.filter(user_id=request.user).aggregate(
+        max_permission=models.Max('role__workorders')
+    )['max_permission'] or 0
+    
+    if max_permission < 2:
+        return redirect('workorders:work_order_list')
+    
+    work_order = get_object_or_404(WorkOrder, pk=pk)
+    
+    # Validar que la OT esté en estado CREADA
+    if work_order.status.symbol != 'CREADA':
+        messages.error(
+            request, 
+            f"La OT {work_order.work_order_number} está en estado '{work_order.status.name}'. "
+            f"Solo se pueden liberar OT en estado 'Creada'."
+        )
+        return redirect('workorders:work_order_detail', pk=pk)
+    
+    if request.method == 'POST':
+        try:
+            work_order.release_to_production()
+            messages.success(
+                request, 
+                f'✅ OT {work_order.work_order_number} liberada a producción. '
+                f'Ahora puedes registrar consumos y horas.'
+            )
+        except ValueError as e:
+            messages.error(request, f'❌ Error: {str(e)}')
+        
+        return redirect('workorders:work_order_detail', pk=pk)
+    
+    # Si no es POST, redirigir al detalle
+    return redirect('workorders:work_order_detail', pk=pk)
+
+
+@login_required
+def work_order_cancel(request, pk):
+    """
+    Cancelar OT con motivo obligatorio.
+    Solo se puede cancelar si la OT no está en estado terminal.
+    """
+    max_permission = UserRole.objects.filter(user_id=request.user).aggregate(
+        max_permission=models.Max('role__workorders')
+    )['max_permission'] or 0
+    
+    if max_permission < 2:
+        return redirect('workorders:work_order_list')
+    
+    work_order = get_object_or_404(WorkOrder, pk=pk)
+    
+    # Validar que la OT no esté en estado terminal
+    if work_order.is_terminal_state():
+        messages.error(
+            request, 
+            f"La OT {work_order.work_order_number} está en estado '{work_order.status.name}' "
+            f"y no puede ser cancelada."
+        )
+        return redirect('workorders:work_order_detail', pk=pk)
+    
+    if request.method == 'POST':
+        reason = request.POST.get('cancellation_reason', '').strip()
+        
+        if not reason:
+            messages.error(request, '❌ El motivo de cancelación es obligatorio.')
+            return redirect('workorders:work_order_detail', pk=pk)
+        
+        try:
+            work_order.cancel(reason, request.user)
+            messages.success(
+                request, 
+                f'✅ OT {work_order.work_order_number} cancelada exitosamente.'
+            )
+        except ValueError as e:
+            messages.error(request, f'❌ Error: {str(e)}')
+        
+        return redirect('workorders:work_order_detail', pk=pk)
+    
+    # Si no es POST, redirigir al detalle
+    return redirect('workorders:work_order_detail', pk=pk)
+
 # ==============================================================================
 # VISTAS DE REGISTRO DIARIO (CONSUMOS Y MANO DE OBRA)
 # ==============================================================================
 
-from decimal import Decimal
-from django.utils import timezone
-from django.db import IntegrityError
-# ... (tus otros imports) ...
-
 @login_required
 def daily_consumption_create(request, work_order_pk):
-    """
-    Registrar consumo diario de múltiples materiales (RF02, CA02.1 a CA02.5, CA03.1)
-    """
+    """Registrar consumo diario de múltiples materiales (RF02, CA02.1 a CA02.5, CA03.1)"""
     max_permission = UserRole.objects.filter(user_id=request.user).aggregate(
         max_permission=models.Max('role__workorders')
     )['max_permission'] or 0
@@ -451,6 +607,16 @@ def daily_consumption_create(request, work_order_pk):
         return redirect('workorders:work_order_detail', pk=work_order_pk)
     
     work_order = get_object_or_404(WorkOrder, pk=work_order_pk)
+    
+    # ✅ NUEVO GUARDIÁN: Solo se registran consumos si la OT está EN_PROCESO
+    if not work_order.can_register_activity():
+        messages.error(
+            request, 
+            f"La OT {work_order.work_order_number} está en estado '{work_order.status.name}'. "
+            f"Solo se permiten registros de consumo en estado 'En Proceso'."
+        )
+        return redirect('workorders:work_order_detail', pk=work_order_pk)
+    
     estimated_materials = work_order.estimated_materials.select_related('material__unit').all()
     
     if not estimated_materials.exists():
@@ -458,12 +624,6 @@ def daily_consumption_create(request, work_order_pk):
         return redirect('workorders:work_order_detail', pk=work_order_pk)
     
     if request.method == 'POST':
-        # 🔍 DEBUG: Ver qué llega del formulario
-        print("="*60)
-        print(f"🔍 POST recibido para OT #{work_order_pk}")
-        print(f"📦 Datos POST: {dict(request.POST)}")
-        print("="*60)
-        
         consumptions_registered = 0
         errors = []
         
@@ -475,33 +635,24 @@ def daily_consumption_create(request, work_order_pk):
             unit_cost_str = request.POST.get(f'unit_cost_{material.pk}', '0')
             notes = request.POST.get(f'notes_{material.pk}', '')
             
-            print(f"➡️ {material.name} | Qty: '{quantity_str}' | Waste: '{waste_str}'")
-            
-            # Convertir a Decimal
             try:
                 quantity = Decimal(quantity_str) if quantity_str else Decimal('0')
                 waste = Decimal(waste_str) if waste_str else Decimal('0')
                 unit_cost = Decimal(unit_cost_str) if unit_cost_str else Decimal('0')
             except Exception as e:
-                print(f"❌ Error conversión {material.name}: {e}")
                 errors.append(f'Valores inválidos para {material.name}')
                 continue
             
             if quantity == 0 and waste == 0:
-                print(f"⏭️ Saltando {material.name} (0 consumo)")
                 continue
             
             total_deduction = quantity + waste
             
-            # Validar stock
             if material.current_stock < total_deduction:
-                print(f"🚫 Stock insuficiente: {material.name} (Disp: {material.current_stock}, Req: {total_deduction})")
                 errors.append(f"❌ Stock insuficiente para '{material.name}' (Disp: {material.current_stock})")
                 continue
             
             try:
-                print(f"💾 Guardando consumo de {material.name}: {quantity} un.")
-                
                 consumption = WorkOrderDailyConsumption.objects.create(
                     work_order=work_order,
                     consumption_date=timezone.now().date(),
@@ -512,17 +663,10 @@ def daily_consumption_create(request, work_order_pk):
                     notes=notes,
                     created_by=request.user
                 )
-                print(f"✅ Consumo guardado ID={consumption.pk}")
                 
-                # Descontar stock
                 material.deduct_stock(total_deduction)
-                print(f"📉 Stock descontado de {material.name}")
-                
-                # ✅ FIX: Refrescar el objeto desde la BD para tener el valor actualizado
                 material.refresh_from_db()
-                print(f"📊 Stock actual de {material.name}: {material.current_stock}")
                 
-                # Movimiento de inventario
                 try:
                     movement_type = MovementType.objects.get(symbol__iexact='WO_CONS')
                 except MovementType.DoesNotExist:
@@ -541,11 +685,9 @@ def daily_consumption_create(request, work_order_pk):
                     movement_type=movement_type,
                     created_by=request.user
                 )
-                print(f"📦 Movimiento de inventario creado")
                 
                 consumptions_registered += 1
                 
-                # Alerta de stock mínimo (AHORA SÍ con valor actualizado)
                 if material.current_stock <= material.min_stock:
                     messages.warning(
                         request,
@@ -553,17 +695,10 @@ def daily_consumption_create(request, work_order_pk):
                     )
                     
             except IntegrityError as e:
-                # ✅ FIX: Capturar específicamente el error de unicidad
-                print(f"⚠️ IntegrityError en {material.name}: {e}")
-                errors.append(
-                    f"⚠️ Ya existe un consumo de '{material.name}' para hoy. "
-                    f"Edita el registro existente o espera al próximo día."
-                )
+                errors.append(f"⚠️ Ya existe un consumo de '{material.name}' para hoy.")
             except Exception as e:
-                print(f"💥 ERROR CRÍTICO en {material.name}: {e}")
                 errors.append(f'Error al registrar {material.name}: {str(e)}')
         
-        # Actualizar costo real
         work_order.real_cost = work_order.calculate_real_cost()
         work_order.save()
         
@@ -575,9 +710,6 @@ def daily_consumption_create(request, work_order_pk):
         if errors:
             for error in errors:
                 messages.error(request, error)
-        
-        print(f"🏁 FIN POST. Registrados: {consumptions_registered}")
-        print("="*60)
         
         return redirect('workorders:work_order_detail', pk=work_order_pk)
     
@@ -624,6 +756,15 @@ def daily_labor_create(request, work_order_pk):
         return redirect('workorders:work_order_detail', pk=work_order_pk)
     
     work_order = get_object_or_404(WorkOrder, pk=work_order_pk)
+    
+    # ✅ NUEVO GUARDIÁN: Solo se registran horas si la OT está EN_PROCESO
+    if not work_order.can_register_activity():
+        messages.error(
+            request, 
+            f"La OT {work_order.work_order_number} está en estado '{work_order.status.name}'. "
+            f"Solo se permiten registros de horas en estado 'En Proceso'."
+        )
+        return redirect('workorders:work_order_detail', pk=work_order_pk)
     
     if request.method == 'POST':
         form = WorkOrderDailyLaborForm(request.POST)

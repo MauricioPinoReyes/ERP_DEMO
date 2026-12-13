@@ -12,7 +12,7 @@ class WorkOrderForm(forms.ModelForm):
         model = WorkOrder
         fields = [
             'work_order_number', 'customer', 'product_description', 'quantity',
-            'commitment_date', 'estimated_cost', 'status', 'location', 'notes'
+            'commitment_date', 'estimated_cost','location', 'notes'
         ]
         widgets = {
             'commitment_date': forms.DateInput(attrs={'type': 'date'}),
