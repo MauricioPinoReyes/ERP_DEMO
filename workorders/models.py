@@ -1,5 +1,5 @@
 from decimal import Decimal
-from django.db import models
+from django.db import models, transaction
 from django.conf import settings
 from customers.models import Customer
 from materials.models import Material
@@ -149,7 +149,7 @@ class WorkOrder(models.Model):
         self.save()
 
     # =====================================================================
-    # MÉTODOS EXISTENTES (INTACTOS)
+    # MÉTODOS EXISTENTES DE STOCK
     # =====================================================================
     
     def calculate_deviation_percentage(self):
@@ -173,6 +173,49 @@ class WorkOrder(models.Model):
             for labor in self.daily_labor.all()
         )
         return material_cost + labor_cost
+
+
+    # =====================================================================
+    # GENERACIÓN AUTOMÁTICA DE NÚMERO DE OT
+    # =====================================================================
+    
+    @classmethod
+    def generate_next_number(cls):
+        """
+        Genera el siguiente número de OT con formato: OT-YYYY-MM-NNN
+        Ejemplo: OT-2026-12-001, OT-2026-12-002, OT-2027-01-001
+        
+        Usa select_for_update() para prevenir condiciones de carrera (race conditions)
+        cuando múltiples usuarios crean OTs simultáneamente.
+        
+        El contador se reinicia cada mes (estándar ERP profesional).
+        """
+        today = timezone.now().date()
+        year = today.year
+        month = today.month
+        prefix = f"OT-{year}-{month:02d}-"
+        
+        # BLOQUEO PESIMISTA: select_for_update() bloquea las filas relacionadas
+        # hasta que termine la transacción atómica. Esto garantiza que dos usuarios
+        # concurrentes nunca obtengan el mismo número secuencial.
+        with transaction.atomic():
+            last_ot = cls.objects.select_for_update().filter(
+                work_order_number__startswith=prefix
+            ).order_by('-work_order_number').first()
+            
+            if last_ot:
+                # Extraer el número secuencial (última parte después del último guión)
+                try:
+                    last_number = int(last_ot.work_order_number.split('-')[-1])
+                    next_number = last_number + 1
+                except (ValueError, IndexError):
+                    # Fallback por si hay OTs con formato antiguo
+                    next_number = 1
+            else:
+                # Primera OT del mes
+                next_number = 1
+            
+            return f"{prefix}{next_number:03d}"
 
 
 class WorkOrderMaterial(models.Model):

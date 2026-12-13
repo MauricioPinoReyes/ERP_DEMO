@@ -1,4 +1,5 @@
 {% extends 'core/base.html' %}
+{% load currency_filters %}
 {% load static %}
 {% block title %}Cerrar OT {{ work_order.work_order_number }} · 2M2S Prisma{% endblock %}
 
@@ -50,7 +51,7 @@
             <p class="text-sm font-semibold text-rose-300">Desviación de costo</p>
             <p class="text-xs text-rose-400/90 mt-0.5">
                 El costo real se desvía <span class="font-semibold">{{ deviation|floatformat:2 }}%</span>
-                del costo estimado (${{ work_order.estimated_cost }}).
+                del costo estimado ({{ work_order.estimated_cost|clp }}).
             </p>
         </div>
     </div>
@@ -77,18 +78,18 @@
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5">
             <p class="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Costo de materiales</p>
-            <p class="text-2xl font-semibold text-sky-400 mt-2 font-mono">${{ total_material_cost|floatformat:2 }}</p>
+            <p class="text-2xl font-semibold text-sky-400 mt-2 font-mono">{{ total_material_cost|clp }}</p>
         </div>
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5">
             <p class="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Costo de mano de obra</p>
-            <p class="text-2xl font-semibold text-emerald-400 mt-2 font-mono">${{ total_labor_cost|floatformat:2 }}</p>
+            <p class="text-2xl font-semibold text-emerald-400 mt-2 font-mono">{{ total_labor_cost|clp }}</p>
         </div>
         <div class="bg-zinc-900 border-2 border-sky-500/40 rounded-2xl p-5 shadow-lg shadow-sky-500/10">
             <p class="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Costo real (total)</p>
-            <p class="text-2xl font-semibold text-zinc-100 mt-2 font-mono">${{ real_cost|floatformat:2 }}</p>
+            <p class="text-2xl font-semibold text-zinc-100 mt-2 font-mono">{{ real_cost|clp }}</p>
             {% if work_order.estimated_cost > 0 %}
             <p class="text-xs text-zinc-500 mt-1">
-                vs. estimado: ${{ work_order.estimated_cost }}
+                vs. estimado: {{ work_order.estimated_cost|clp }}
                 <span class="{% if has_alert %}text-rose-400{% else %}text-emerald-400{% endif %} font-medium">
                     ({{ deviation|floatformat:2 }}% de desviación)
                 </span>
@@ -124,19 +125,19 @@
                         <td class="px-4 py-3 text-sm text-zinc-400 font-mono">{{ cons.quantity_consumed }}</td>
                         <td class="px-4 py-3 text-sm text-amber-400 font-semibold font-mono">{{ cons.waste_quantity }}</td>
                         <td class="px-4 py-3 text-sm text-zinc-200 font-semibold font-mono">{{ cons.quantity_consumed|add:cons.waste_quantity }}</td>
-                        <td class="px-4 py-3 text-sm text-right font-mono text-zinc-400">${{ cons.unit_cost }}</td>
-                        <td class="px-4 py-3 text-sm text-right font-mono font-semibold text-zinc-200">${{ cons.total_cost }}</td>
+                        <td class="px-4 py-3 text-sm text-right font-mono text-zinc-400">{{ cons.unit_cost|clp }}</td>
+                        <td class="px-4 py-3 text-sm text-right font-mono font-semibold text-zinc-200">{{ cons.total_cost|clp }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
                 <tfoot class="bg-zinc-950/40 border-t border-zinc-800">
                     <tr>
                         <td colspan="6" class="px-4 py-3 text-right text-sm font-semibold text-zinc-300">Total costo de materiales:</td>
-                        <td class="px-4 py-3 text-right text-sm font-bold text-sky-400 font-mono">${{ total_material_cost|floatformat:2 }}</td>
+                        <td class="px-4 py-3 text-right text-sm font-bold text-sky-400 font-mono">{{ total_material_cost|clp }}</td>
                     </tr>
                     <tr>
                         <td colspan="6" class="px-4 py-3 text-right text-sm font-semibold text-amber-400">Total costo de merma:</td>
-                        <td class="px-4 py-3 text-right text-sm font-bold text-amber-400 font-mono">${{ total_waste_cost|floatformat:2 }}</td>
+                        <td class="px-4 py-3 text-right text-sm font-bold text-amber-400 font-mono">{{ total_waste_cost|clp }}</td>
                     </tr>
                 </tfoot>
             </table>
@@ -172,14 +173,14 @@
                         <td class="px-4 py-3 text-sm text-zinc-400 font-mono">{{ data.regular_hours }}</td>
                         <td class="px-4 py-3 text-sm text-amber-400 font-mono">{{ data.overtime_hours }}</td>
                         <td class="px-4 py-3 text-sm font-semibold text-zinc-200 font-mono">{{ data.regular_hours|add:data.overtime_hours }}</td>
-                        <td class="px-4 py-3 text-sm text-right font-mono font-semibold text-zinc-200">${{ data.total_cost|floatformat:2 }}</td>
+                        <td class="px-4 py-3 text-sm text-right font-mono font-semibold text-zinc-200">{{ data.total_cost|clp }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
                 <tfoot class="bg-zinc-950/40 border-t border-zinc-800">
                     <tr>
                         <td colspan="4" class="px-4 py-3 text-right text-sm font-semibold text-zinc-300">Total costo de mano de obra:</td>
-                        <td class="px-4 py-3 text-right text-sm font-bold text-emerald-400 font-mono">${{ total_labor_cost|floatformat:2 }}</td>
+                        <td class="px-4 py-3 text-right text-sm font-bold text-emerald-400 font-mono">{{ total_labor_cost|clp}}</td>
                     </tr>
                 </tfoot>
             </table>
@@ -196,7 +197,7 @@
         <h3 class="text-base font-semibold text-zinc-100 mb-3">Confirmar cierre</h3>
         <p class="text-sm text-zinc-400 leading-relaxed mb-6">
             Al cerrar esta orden de trabajo, el costo real se guardará como
-            <strong class="text-zinc-100 font-mono">${{ real_cost|floatformat:2 }}</strong>
+            <strong class="text-zinc-100 font-mono">{{ real_cost|clp }}</strong>
             y el estado cambiará a <strong class="text-emerald-400">COMPLETADA</strong>.
             Todos los registros de consumo y mano de obra serán preservados.
         </p>

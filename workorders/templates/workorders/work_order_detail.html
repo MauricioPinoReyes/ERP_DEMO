@@ -1,4 +1,5 @@
 {% extends 'core/base.html' %}
+{% load currency_filters %}
 {% load static %}
 {% block title %}OT {{ work_order.work_order_number }} · 2M2S Prisma{% endblock %}
 
@@ -181,9 +182,9 @@
         <div>
             <p class="text-sm font-semibold text-rose-300">Desviación de costo</p>
             <p class="text-xs text-rose-400/90 mt-0.5">
-                El costo real (${{ work_order.real_cost }}) se desvía
+                El costo real ({{ work_order.real_cost|clp }}) se desvía
                 <span class="font-semibold">{{ deviation|floatformat:2 }}%</span>
-                del costo estimado (${{ work_order.estimated_cost }}).
+                del costo estimado ({{ work_order.estimated_cost|clp }}).
             </p>
         </div>
     </div>
@@ -217,13 +218,13 @@
         </div>
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5">
             <p class="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Costo estimado</p>
-            <p class="text-lg font-semibold text-zinc-100 mt-2 font-mono">${{ work_order.estimated_cost }}</p>
+            <p class="text-lg font-semibold text-zinc-100 mt-2 font-mono">{{ work_order.estimated_cost|clp }}</p>
         </div>
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5">
             <p class="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Costo real</p>
             <p class="text-lg font-semibold mt-2 font-mono {% if has_alert %}text-rose-400{% else %}text-zinc-100{% endif %}">
                 {% if work_order.real_cost > 0 %}
-                    ${{ work_order.real_cost }}
+                    {{ work_order.real_cost|clp }}
                 {% else %}
                     <span class="text-zinc-600">—</span>
                 {% endif %}
@@ -252,8 +253,8 @@
                     <tr class="hover:bg-zinc-800/30 transition-colors">
                         <td class="px-5 py-3 text-sm text-zinc-200">{{ mat.material.name }}</td>
                         <td class="px-5 py-3 text-sm text-zinc-400">{{ mat.estimated_quantity }}</td>
-                        <td class="px-5 py-3 text-sm text-right font-mono text-zinc-400">${{ mat.unit_cost }}</td>
-                        <td class="px-5 py-3 text-sm text-right font-mono font-semibold text-zinc-200">${{ mat.total_cost }}</td>
+                        <td class="px-5 py-3 text-sm text-right font-mono text-zinc-400">{{ mat.unit_cost|clp }}</td>
+                        <td class="px-5 py-3 text-sm text-right font-mono font-semibold text-zinc-200">{{ mat.total_cost|clp }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -302,8 +303,8 @@
                         <td class="px-5 py-3 text-sm text-zinc-200">{{ cons.material.name }}</td>
                         <td class="px-5 py-3 text-sm text-zinc-400">{{ cons.quantity_consumed }}</td>
                         <td class="px-5 py-3 text-sm text-amber-400">{{ cons.waste_quantity }}</td>
-                        <td class="px-5 py-3 text-sm text-right font-mono text-zinc-400">${{ cons.unit_cost }}</td>
-                        <td class="px-5 py-3 text-sm text-right font-mono font-semibold text-zinc-200">${{ cons.total_cost }}</td>
+                        <td class="px-5 py-3 text-sm text-right font-mono text-zinc-400">{{ cons.unit_cost|clp }}</td>
+                        <td class="px-5 py-3 text-sm text-right font-mono font-semibold text-zinc-200">{{ cons.total_cost|clp }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -352,8 +353,8 @@
                         <td class="px-5 py-3 text-sm text-zinc-200">{{ labor.worker.username }}</td>
                         <td class="px-5 py-3 text-sm text-zinc-400">{{ labor.regular_hours }}</td>
                         <td class="px-5 py-3 text-sm text-amber-400">{{ labor.overtime_hours }}</td>
-                        <td class="px-5 py-3 text-sm text-right font-mono text-zinc-400">${{ labor.hourly_rate }}</td>
-                        <td class="px-5 py-3 text-sm text-right font-mono font-semibold text-zinc-200">${{ labor.total_cost }}</td>
+                        <td class="px-5 py-3 text-sm text-right font-mono text-zinc-400">{{ labor.hourly_rate|clp }}</td>
+                        <td class="px-5 py-3 text-sm text-right font-mono font-semibold text-zinc-200">{{ labor.total_cost|clp }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>

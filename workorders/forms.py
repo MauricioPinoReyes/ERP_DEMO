@@ -11,7 +11,7 @@ class WorkOrderForm(forms.ModelForm):
     class Meta:
         model = WorkOrder
         fields = [
-            'work_order_number', 'customer', 'product_description', 'quantity',
+            'customer', 'product_description', 'quantity',
             'commitment_date', 'estimated_cost','location', 'notes'
         ]
         widgets = {

@@ -1,4 +1,5 @@
 {% extends 'core/base.html' %}
+{% load currency_filters %}
 {% load static %}
 {% block title %}Órdenes de trabajo · 2M2S Prisma{% endblock %}
 
@@ -12,7 +13,9 @@
         <p class="text-sm text-zinc-500 mt-1">Trabajos en curso, entregados y pendientes de la imprenta.</p>
     </div>
 
+   
     <div class="flex flex-wrap items-center gap-2">
+        <!--
         <a href="{% url 'workorders:work_order_list' %}?export=csv"
            class="inline-flex items-center gap-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-zinc-100 font-medium text-sm px-3.5 py-2.5 rounded-lg transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
@@ -23,7 +26,7 @@
             </svg>
             Exportar CSV
         </a>
-
+        -->
         {% if can_edit %}
         <a href="{% url 'workorders:work_order_create' %}"
            class="inline-flex items-center gap-2 bg-sky-500 hover:bg-sky-400 text-zinc-950 font-semibold text-sm px-4 py-2.5 rounded-lg transition-colors shadow-lg shadow-sky-500/20">
@@ -79,7 +82,7 @@
                     <th class="px-5 py-3 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Estado</th>
                     <th class="px-5 py-3 text-right text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Costo est.</th>
                     <th class="px-5 py-3 text-right text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Costo real</th>
-                    <th class="px-5 py-3 text-right text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Acciones</th>
+                   <!-- <th class="px-5 py-3 text-right text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Acciones</th>-->
                 </tr>
             </thead>
             <tbody class="divide-y divide-zinc-800/70">
@@ -108,10 +111,10 @@
                             {{ wo.status.name }}
                         </span>
                     </td>
-                    <td class="px-5 py-3.5 whitespace-nowrap text-sm text-right font-mono text-zinc-300">${{ wo.estimated_cost }}</td>
+                    <td class="px-5 py-3.5 whitespace-nowrap text-sm text-right font-mono text-zinc-300">{{ wo.estimated_cost|clp }}</td>
                     <td class="px-5 py-3.5 whitespace-nowrap text-sm text-right font-mono">
                         {% if wo.real_cost > 0 %}
-                            <span class="text-zinc-300">${{ wo.real_cost }}</span>
+                            <span class="text-zinc-300">{{ wo.real_cost|clp }}</span>
                             {% if wo.has_cost_deviation_alert %}
                             <span class="inline-flex items-center gap-1 ml-2 px-1.5 py-0.5 text-[10px] font-semibold rounded bg-rose-500/10 text-rose-400 border border-rose-500/20"
                                   title="Desviación de costo mayor al 15%">
@@ -128,14 +131,14 @@
                             <span class="text-zinc-600">—</span>
                         {% endif %}
                     </td>
-                    <td class="px-5 py-3.5 whitespace-nowrap text-right text-sm">
+                   <!-- <td class="px-5 py-3.5 whitespace-nowrap text-right text-sm">
                         <a href="{% url 'workorders:work_order_detail' wo.pk %}"
                            class="text-sky-400 hover:text-sky-300 font-medium transition-colors">Ver</a>
                         {% if can_edit and wo.status.symbol != 'COMPLETED' %}
                             <a href="{% url 'workorders:work_order_edit' wo.pk %}"
                                class="text-zinc-400 hover:text-zinc-200 font-medium ml-3 transition-colors">Editar</a>
                         {% endif %}
-                    </td>
+                    </td>-->
                 </tr>
                 {% empty %}
                 <tr>

@@ -129,14 +129,14 @@ def work_order_create(request):
     MaterialFormSet = inlineformset_factory(
         WorkOrder, WorkOrderMaterial,
         form=WorkOrderMaterialForm,
-        extra=1,  
+        extra=1,
         can_delete=True
     )
     
     TaskFormSet = inlineformset_factory(
         WorkOrder, WorkOrderTask,
         form=WorkOrderTaskForm,
-        extra=1, 
+        extra=1,
         can_delete=True
     )
     
@@ -145,26 +145,14 @@ def work_order_create(request):
         material_formset = MaterialFormSet(request.POST, prefix='materials')
         task_formset = TaskFormSet(request.POST, prefix='tasks')
         
-        print("="*80)
-        print("🔍 DEBUG: VALIDACIÓN DEL FORMULARIO PRINCIPAL")
-        print(f"¿Es válido el form principal?: {form.is_valid()}")
-        
-        if not form.is_valid():
-            print("❌ ERRORES DEL FORMULARIO PRINCIPAL:")
-            print(form.errors)
-            print("📋 DATOS RECIBIDOS (cleaned_data):")
-            print(form.cleaned_data)
-        print("-" * 80)
-        
         if form.is_valid() and material_formset.is_valid() and task_formset.is_valid():
-            print("✅ TODOS LOS FORMULARIOS SON VÁLIDOS")
-            
             work_order = form.save(commit=False)
-            
-            # 🔍 DEBUG: Verificar si el cliente se asignó correctamente
-            print(f"🔍 WORK ORDER CUSTOMER ID DESPUÉS DE SAVE: {work_order.customer_id}")
-            
             work_order.created_by = request.user
+            
+            # ✅ Generar número automático con protección contra concurrencia
+            work_order.work_order_number = WorkOrder.generate_next_number()
+            
+            # Asignar estado CREADA automáticamente
             created_status = WorkOrderStatus.objects.get(symbol='CREADA')
             work_order.status = created_status
             work_order.save()
@@ -175,20 +163,16 @@ def work_order_create(request):
             task_formset.instance = work_order
             task_formset.save()
             
-            print(f"🎉 OT {work_order.work_order_number} creada exitosamente")
-            print(f"📦 Materiales guardados: {work_order.estimated_materials.count()}")
-            print(f"📦 Tareas guardadas: {work_order.tasks.count()}")
-            print("="*80)
-            
-            messages.success(request, f'✅ OT {work_order.work_order_number} creada. Ahora asigna el personal.')
+            messages.success(
+                request, 
+                f'✅ OT {work_order.work_order_number} creada en estado "Creada". Ahora asigna el personal.'
+            )
             return redirect('workorders:work_order_assign', pk=work_order.pk)
         else:
-            print("⚠️ VALIDACIÓN FALLIDA. No se creó la OT.")
-            print(f"   - Material formset errors: {material_formset.errors}")
-            print(f"   - Task formset errors: {task_formset.errors}")
-            print("="*80)
-            messages.error(request, '❌ Hubo errores al crear la OT. Revisa los campos marcados en rojo.')
-            
+            messages.error(
+                request, 
+                '❌ Hubo errores al crear la OT. Revisa los campos marcados en rojo.'
+            )
     else:
         form = WorkOrderForm()
         material_formset = MaterialFormSet(prefix='materials')
@@ -699,19 +683,29 @@ def daily_consumption_create(request, work_order_pk):
             except Exception as e:
                 errors.append(f'Error al registrar {material.name}: {str(e)}')
         
+                
+        
         work_order.real_cost = work_order.calculate_real_cost()
         work_order.save()
         
+        # 1. Mensajes de éxito o advertencia general
         if consumptions_registered > 0:
-            messages.success(request, f'✅ {consumptions_registered} consumo(s) registrado(s)')
+            messages.success(request, f'✅ {consumptions_registered} consumo(s) registrado(s) exitosamente.')
         else:
-            messages.warning(request, '⚠️ No se registró ningún consumo. Revisa los mensajes de error.')
+            messages.warning(request, '⚠️ No se registró ningún consumo. Revisa los errores detallados abajo.')
         
+        # 2. Agregar los errores específicos a la cola de mensajes
         if errors:
             for error in errors:
                 messages.error(request, error)
         
-        return redirect('workorders:work_order_detail', pk=work_order_pk)
+        # 3. ✅ REDIRECT CONDICIONAL:
+        if errors:
+            # Si hay errores, ¡quédate en la página de consumo para poder corregir!
+            return redirect('workorders:daily_consumption_create', work_order_pk=work_order_pk)
+        else:
+            # Si todo salió perfecto, ve al detalle de la OT
+            return redirect('workorders:work_order_detail', pk=work_order_pk)
     
     # GET
     materials_info = []
