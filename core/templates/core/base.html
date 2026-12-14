@@ -154,9 +154,34 @@
     </nav>
 
     <main class="flex-1 w-full max-w-7xl mx-auto px-4 lg:px-8 py-8">
-        {% block content %}
-        {% endblock content %}
-    </main>
+
+    {% if messages %}
+    <div class="mb-6 space-y-2">
+        {% for message in messages %}
+        <div class="flex items-start gap-3 px-4 py-3 rounded-xl text-sm border
+            {% if message.tags == 'success' %}bg-emerald-500/10 border-emerald-500/30 text-emerald-300
+            {% elif message.tags == 'error' %}bg-red-500/10 border-red-500/30 text-red-300
+            {% elif message.tags == 'warning' %}bg-amber-500/10 border-amber-500/30 text-amber-300
+            {% else %}bg-zinc-900 border-zinc-800 text-zinc-300{% endif %}"
+            role="alert">
+            {% if message.tags == 'success' %}
+            <svg class="h-5 w-5 flex-shrink-0 mt-0.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6 9 17l-5-5"/>
+            </svg>
+            {% elif message.tags == 'error' %}
+            <svg class="h-5 w-5 flex-shrink-0 mt-0.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>
+            </svg>
+            {% endif %}
+            <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}
+    {% endblock content %}
+</main>
 
     <script src="{% static 'js/script.js' %}"></script>
 

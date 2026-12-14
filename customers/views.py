@@ -97,7 +97,9 @@ def customer_create(request):
             customer.created_by = request.user
             customer.save()
 
-            return redirect('customers:customer_create')
+            """ return redirect('customers:customer_create') """
+            messages.success(request, f'Cliente "{customer.name}" creado correctamente.')
+            return redirect('customers:customers_list')
     else:
         form = CustomerForm()
         

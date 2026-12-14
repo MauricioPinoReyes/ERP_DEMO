@@ -114,7 +114,11 @@ def supplier_create(request):
             supplier.created_by = request.user
             supplier.save()
 
-            return redirect('suppliers:supplier_create')
+            """ return redirect('suppliers:supplier_create') """
+
+            messages.success(request, f'Proveedor "{supplier.name}" creado correctamente.')
+            return redirect('suppliers:suppliers_list')
+
     else:
         form = SupplierForm()
         

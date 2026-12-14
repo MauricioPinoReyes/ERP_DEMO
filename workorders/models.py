@@ -152,15 +152,21 @@ class WorkOrder(models.Model):
     # MÉTODOS EXISTENTES DE STOCK
     # =====================================================================
     
+    #def calculate_deviation_percentage(self):
+    #    """Calcula desviación entre costo estimado y real"""
+    #    if self.estimated_cost == 0:
+    #        return 0
+    #   return ((self.real_cost - self.estimated_cost) / self.estimated_cost) * 100
+
     def calculate_deviation_percentage(self):
-        """Calcula desviación entre costo estimado y real"""
-        if self.estimated_cost == 0:
-            return 0
-        return ((self.real_cost - self.estimated_cost) / self.estimated_cost) * 100
+            """Calcula desviación entre costo estimado y real"""
+            if self.estimated_cost == 0:
+                return 0
+            return (self.real_cost / self.estimated_cost) * 100
     
     def has_cost_deviation_alert(self):
         """Retorna True si desviación > 15%"""
-        return abs(self.calculate_deviation_percentage()) > 15
+        return abs(self.calculate_deviation_percentage()) > 85
     
     def calculate_real_cost(self):
         """Calcula costo real sumando consumos y mano de obra"""

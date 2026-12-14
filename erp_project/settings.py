@@ -38,7 +38,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'core',
-    'users',
+    'users.apps.UsersConfig',
     'materials',
     'suppliers',
     'customers',
@@ -83,6 +83,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                #'core.context_processors.get_permissions',
                 'core.contex_processors.get_permissions', # se agrega la funcion para validar permisos
             ],
         },
